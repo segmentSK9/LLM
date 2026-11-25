@@ -1,0 +1,16 @@
+id,group,mode,expected,status,valid,violations,solver_ms
+S1,simple,gold_json,success,success,True,0,0.101
+S2,simple,gold_json,success,success,True,0,0.069
+S3,simple,gold_json,success,success,True,0,0.083
+S4,simple,gold_json,success,success,True,0,0.296
+S5,simple,gold_json,success,success,True,0,0.052
+M1,multi,gold_json,success,success,True,0,0.046
+M2,multi,gold_json,success,success,True,0,0.06
+M3,multi,gold_json,success,success,True,0,0.065
+M4,multi,gold_json,success,success,True,0,0.098
+M5,multi,gold_json,success,success,True,0,0.086
+I1,impossible,gold_json,infeasible,infeasible,,,0.013
+I2,impossible,gold_json,infeasible,infeasible,,,0.012
+I3,impossible,gold_json,infeasible,infeasible,,,0.011
+I4,impossible,gold_json,infeasible,infeasible,,,0.012
+I5,impossible,gold_json,infeasible,infeasible,,,0.01

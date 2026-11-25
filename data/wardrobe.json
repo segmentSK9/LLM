@@ -1,0 +1,164 @@
+[
+  {
+    "id": "top_01",
+    "name": "White shirt",
+    "category": "top",
+    "color": "white",
+    "formality": "formal",
+    "warmth": 1,
+    "available": true
+  },
+  {
+    "id": "top_02",
+    "name": "Navy sweater",
+    "category": "top",
+    "color": "navy",
+    "formality": "formal",
+    "warmth": 2,
+    "available": true
+  },
+  {
+    "id": "top_03",
+    "name": "Cream knit",
+    "category": "top",
+    "color": "cream",
+    "formality": "casual",
+    "warmth": 3,
+    "available": true
+  },
+  {
+    "id": "top_04",
+    "name": "Striped tee",
+    "category": "top",
+    "color": "blue",
+    "formality": "casual",
+    "warmth": 1,
+    "available": true
+  },
+  {
+    "id": "top_05",
+    "name": "Black turtleneck",
+    "category": "top",
+    "color": "black",
+    "formality": "formal",
+    "warmth": 3,
+    "available": true
+  },
+  {
+    "id": "pants_01",
+    "name": "Black trousers",
+    "category": "bottom",
+    "color": "black",
+    "formality": "formal",
+    "warmth": 2,
+    "available": true
+  },
+  {
+    "id": "pants_02",
+    "name": "Grey trousers",
+    "category": "bottom",
+    "color": "grey",
+    "formality": "formal",
+    "warmth": 2,
+    "available": true
+  },
+  {
+    "id": "pants_03",
+    "name": "Blue jeans",
+    "category": "bottom",
+    "color": "blue",
+    "formality": "casual",
+    "warmth": 2,
+    "available": true
+  },
+  {
+    "id": "pants_04",
+    "name": "Cream chinos",
+    "category": "bottom",
+    "color": "cream",
+    "formality": "casual",
+    "warmth": 1,
+    "available": true
+  },
+  {
+    "id": "pants_05",
+    "name": "Olive corduroy",
+    "category": "bottom",
+    "color": "olive",
+    "formality": "casual",
+    "warmth": 3,
+    "available": true
+  },
+  {
+    "id": "shoes_01",
+    "name": "Black loafers",
+    "category": "shoes",
+    "color": "black",
+    "formality": "formal",
+    "warmth": 1,
+    "available": true
+  },
+  {
+    "id": "shoes_02",
+    "name": "Leather boots",
+    "category": "shoes",
+    "color": "brown",
+    "formality": "formal",
+    "warmth": 3,
+    "available": true
+  },
+  {
+    "id": "shoes_03",
+    "name": "White sneakers",
+    "category": "shoes",
+    "color": "white",
+    "formality": "casual",
+    "warmth": 1,
+    "available": true
+  },
+  {
+    "id": "shoes_04",
+    "name": "Canvas trainers",
+    "category": "shoes",
+    "color": "navy",
+    "formality": "casual",
+    "warmth": 1,
+    "available": true
+  },
+  {
+    "id": "jacket_01",
+    "name": "Wool coat",
+    "category": "jacket",
+    "color": "camel",
+    "formality": "formal",
+    "warmth": 3,
+    "available": true
+  },
+  {
+    "id": "jacket_02",
+    "name": "Navy blazer",
+    "category": "jacket",
+    "color": "navy",
+    "formality": "formal",
+    "warmth": 2,
+    "available": true
+  },
+  {
+    "id": "jacket_03",
+    "name": "Denim jacket",
+    "category": "jacket",
+    "color": "blue",
+    "formality": "casual",
+    "warmth": 2,
+    "available": true
+  },
+  {
+    "id": "jacket_04",
+    "name": "Puffer",
+    "category": "jacket",
+    "color": "black",
+    "formality": "casual",
+    "warmth": 3,
+    "available": true
+  }
+]
