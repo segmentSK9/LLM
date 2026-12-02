@@ -1,0 +1,30 @@
+# REWEAR theme: white sheet, sage-tinted chrome and panels, near-black actions,
+# one teal accent kept for data. Pinned to light so OS dark mode does not
+# render dark widgets under the custom CSS in app.py.
+[theme]
+base = "light"
+primaryColor = "#1f201d"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1f201d"
+borderColor = "#d6dad2"
+showSidebarBorder = false
+font = "Instrument Sans:https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap"
+baseFontSize = 15
+baseRadius = "10px"
+buttonRadius = "full"
+linkColor = "#1b6e66"
+linkUnderline = false
+greenColor = "#2e7d32"
+redColor = "#b42318"
+yellowColor = "#92400e"
+blueColor = "#3d5a57"
+headingFontWeights = [400, 600, 600, 600, 600, 600]
+headingFontSizes = ["40px", "20px", "16px", "15px", "14px", "14px"]
+
+[theme.sidebar]
+backgroundColor = "#f2f4f0"
+secondaryBackgroundColor = "#ffffff"
+
+[client]
+toolbarMode = "minimal"

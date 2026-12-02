@@ -3,3 +3,6 @@
 __pycache__/
 .pytest_cache/
 data/user/
+
+.taste-skill/
+.streamlit/secrets.toml
