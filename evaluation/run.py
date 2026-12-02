@@ -15,7 +15,7 @@ for i,cat in enumerate(['shoes','top','bottom','jacket','shoes']):
  ids=[x['id'] for x in WARDROBE if x['category']==cat]
  r=request(forbidden=ids if cat!='jacket' else ids+['top_03'],cold=(0,) if cat=='jacket' else ()); cases.append((f'I{i+1}','impossible',r,'infeasible'))
 # Ambiguity needs natural-language interpretation, not an oracle JSON.
-ambiguous=['Dress appropriately.','Plan for Friday only.','Use my favourite outfit.','Make Monday both strictly casual and strictly formal.','Wear something suitable for rain (rain protection required).']
+ambiguous=['Dress appropriately.','Plan my outfits for next month.','Use my favourite outfit.','Make Monday both strictly casual and strictly formal.','Wear something suitable for rain (rain protection required).']
 rows=[]
 for ident,group,r,expected in cases:
  start=time.perf_counter(); p=plan_outfits(WARDROBE,r); v=validate_plan(WARDROBE,r,p) if p['status']=='success' else None
