@@ -1,0 +1,26 @@
+case,method,expected,status,correct,exact_compile,warnings,error,seconds
+C1,direct,success,success,False,,,,40.9
+C1,structured,success,success,True,True,0,,33.6
+C1,agent,success,,False,,,Agent did not independently verify its plan.,161.4
+C2,direct,infeasible,success,False,,,,49.8
+C2,structured,infeasible,infeasible,True,True,0,,34.7
+C2,agent,infeasible,none,False,False,0,,86.9
+C3,direct,success,success,True,,,,55.9
+C3,structured,success,success,True,True,0,,27.6
+C3,agent,success,,False,,,Tool-call limit reached without final response.,316.4
+C4,direct,success,success,True,,,,51.5
+C4,structured,success,success,True,True,0,,26.7
+C4,agent,success,none,False,False,0,,413.8
+C5,direct,success,success,False,,,,63.1
+C5,structured,success,success,True,True,0,,32.0
+C5,agent,success,,False,,,Agent did not independently verify its plan.,147.8
+A1,structured,clarification,clarification,True,,,,0.0
+A1,agent,clarification,clarification,True,,,,0.0
+A2,structured,clarification,clarification,True,,,,0.0
+A2,agent,clarification,clarification,True,,,,0.0
+A3,structured,clarification,clarification,True,,,,0.0
+A3,agent,clarification,clarification,True,,,,0.0
+A4,structured,clarification,clarification,True,,,,0.0
+A4,agent,clarification,clarification,True,,,,0.0
+A5,structured,clarification,clarification,True,,,,0.0
+A5,agent,clarification,clarification,True,,,,0.0

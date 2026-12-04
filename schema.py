@@ -5,7 +5,7 @@ CATEGORIES=('top','bottom','shoes','jacket')
 FORMALITIES=('casual','formal')
 WARMTH_LEVELS=(1,2,3)
 ITEM_KEYS={'id','name','category','color','formality','warmth','available'}
-OPTIONAL_ITEM_KEYS={'remaining_wears','wear_count'}
+OPTIONAL_ITEM_KEYS={'remaining_wears','wear_count','style'}
 
 
 def check_request(r, wardrobe):
