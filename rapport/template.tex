@@ -1,0 +1,90 @@
+\documentclass{ecai}
+\usepackage{latexsym}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{color}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+
+\begin{document}
+\begin{frontmatter}
+\paperid{1}
+\title{REWEAR-Reflect: Verified Outfit Planning with an LLM Constraint Compiler and a Verify-and-Reflect Loop}
+\author[A]{\fnms{Sarah}~\snm{\TODO{surname}}}
+\author[A]{\fnms{Maria}~\snm{\TODO{surname}}}
+\author[A]{\fnms{Amine}~\snm{\TODO{surname}}\thanks{Corresponding author. Email: \TODO{email}.}}
+\address[A]{\TODO{affiliation}; course INF2511M, Theory and Practical Applications of Large Language Models}
+
+\begin{abstract}
+We present REWEAR, a demonstration system that plans three days of outfits from an owned wardrobe. A small local LLM (Qwen2.5 served by Ollama) compiles a free-text request into hard constraints (dress code, weather, excluded items, no repeated trousers) and soft preferences (colours); deterministic Python code plans and independently verifies the outfits, so the LLM never builds a plan. Our contribution, REWEAR-Reflect, targets the remaining risk, namely that the LLM misunderstood the request: a deterministic rules critic and an optional LLM critic compare the request with the compiled constraints, feedback is sent back to the LLM for at most two rounds, and a correction is accepted only under a verified-acceptance rule. We evaluate three configurations with a 1.5B-parameter model and two with a 3B model on 25 annotated requests. With the 1.5B model, the rules critic raised an issue on all 9 misread requests among the 20 that have a gold request and on none of the 11 correct ones, but the model repaired none of them (18/25 correct outcomes for plain compilation and for the rules variant, 17/25 with an additional LLM critic, at +45--81\% latency). The 3B model misread 4 of 20 requests and repaired 2 of them (exact compilation 16/20 to 18/20, +35\% latency), without changing the number of correct outcomes (20/25).
+\end{abstract}
+\end{frontmatter}
+
+\section{Introduction}
+LLMs understand free-form requests but are unreliable when several explicit constraints must hold simultaneously \cite{brown2020fewshot,wei2022cot}. Letting the LLM produce the plan directly therefore gives no guarantee. Using the LLM only as a \emph{compiler} to a symbolic solver guarantees the constraints that were compiled, but not that the LLM understood the user. We study how to detect and repair such compilation errors with a small local model, a realistic setting for private data such as a personal wardrobe. This work starts from the initial REWEAR proposal of the course (CC1), which asked whether an LLM should plan outfits or compile requests for a solver; we implement a reduced version (see Limitations). Demo video: \texttt{\TODO{video URL}}; code: \texttt{\TODO{GitHub URL}}.
+
+\section{System overview}
+\textbf{Data and constraints.} The wardrobe contains 18 synthetic garments (top, bottom, shoes, jacket) with formality, warmth, colour, availability and a wear count. A request covers Monday to Wednesday. \emph{Hard} constraints: per-day formality (casual/formal), minimum warmth (1--3), no identical trousers on consecutive days (optional), and excluded items. \emph{Soft} preferences: preferred colours.
+
+\textbf{Pipeline} (Figure~\ref{fig:arch}). (1) The LLM compiles the request into a JSON object enforced by a JSON schema (structured outputs, tool-style orchestration as in \cite{yao2023react}), with two few-shot examples; for ambiguous or unsupported requests it may return a clarification instead. (2) A planner enforces all hard constraints exactly and, among all valid plans, maximises a soft score by dynamic programming: $+2$ per garment in a preferred colour and $-0.1$ per previous wear, which favours rarely worn garments. A jacket is added only when needed. (3) An independent validator re-checks every hard constraint. Infeasible requests produce an explanation and \emph{suggested} relaxations, never silently applied.
+
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[font=\small, node distance=5mm and 7mm, box/.style={draw, rounded corners, align=center, minimum height=8mm, inner sep=3pt}, arr/.style={-{Stealth}, thick}]
+\node[box] (u) {User\\request};
+\node[box, right=of u] (c) {LLM compiler\\(JSON schema)};
+\node[box, right=of c] (k) {Critics\\rules / LLM};
+\node[box, below=of k] (p) {Planner\\(hard + soft)};
+\node[box, left=of p] (v) {Validator};
+\node[box, left=of v] (o) {Verified\\outfits};
+\draw[arr] (u)--(c); \draw[arr] (c)--(k); \draw[arr] (k)--(p); \draw[arr] (p)--(v); \draw[arr] (v)--(o);
+\draw[arr, dashed] (k.north) -- ++(0,5mm) -| node[above, pos=.25] {feedback ($\le 2$ rounds)} (c.north);
+\end{tikzpicture}}
+\caption{REWEAR-Reflect. A correction by the LLM replaces the current constraints only if the verifier improves.}
+\label{fig:arch}
+\end{figure}
+
+\section{REWEAR-Reflect}
+After each compilation, two critics compare the \emph{original text} with the \emph{compiled constraints}. The \textbf{rules critic} is deterministic: from generic cue words (formal occasions, cold or numeric temperatures, exclusion and preference verbs, item identifiers) it derives the expected day-wise formality and warmth, exclusions, repetition flag and colour preferences, and returns actionable issues (e.g.\ ``Wednesday: min\_warmth should be 1''). The \textbf{LLM critic} reads a deterministic verbalisation of the constraints and judges its faithfulness, as in LLM-as-a-judge settings \cite{zheng2023judge}. Issues and infeasibility messages are returned to the compiler for at most two further rounds, in the spirit of self-refinement \cite{madaan2023selfrefine}, a technique whose benefit without external feedback is debated \cite{huang2024selfcorrect}. \emph{Verified acceptance}: a recompiled request replaces the current one only if it has strictly fewer rule issues; otherwise the previous valid state is kept, and an invalid correction never overwrites a valid result. The final plan is always validated.
+
+\section{Demonstration}
+The Streamlit interface takes a free-text request, for instance ``Three casual outfits, no consecutive repeated trousers. I prefer blue.'', and shows the constraints that the LLM understood, the three verified outfits with the number of garments in the preferred colour, and the validation result. For an infeasible request it explains the blocking constraint and lists suggested relaxations without applying them. A button records the outfits as worn so that the next plan favours other garments.
+
+\section{Evaluation}
+\textbf{Protocol.} 25 annotated requests: 4 simple, 4 multi-constraint, 4 preference, 4 held-out, 4 impossible and 5 ambiguous. Held-out requests were written after the rules critic was frozen, with different phrasings. Models: Qwen2.5-1.5B and Qwen2.5-3B \cite{qwen25} served by Ollama (\texttt{qwen2.5:1.5b}, \texttt{qwen2.5:3b}), used as released without fine-tuning, temperature 0, generation capped at 500 tokens, one run per configuration. We compare \emph{structured} (compile, plan, validate; the prototype baseline), REWEAR-Reflect with the rules critic only, and, for the 1.5B model only, REWEAR-Reflect with the rules and the LLM critic. The decision to test the 3B model with the same code, prompts and rules was taken after the 1.5B results, to see whether a larger model uses the critic's feedback. Direct generation and native tool calling are implemented in the code but were not run for the final table. Plans are validated against the \emph{gold} request, so a misunderstanding counts as an error; preference cases also require the maximum number of garments in preferred colours. Impossible requests are correct if reported infeasible, ambiguous ones if the system genuinely asks for clarification (a format failure does not count).
+
+\begin{table*}[t]
+\caption{Correct outcomes per group (cases correct/total), exact compilation (constraints identical to the gold request, over the 20 requests that have one) and mean seconds per request. One run per row.}
+\centering\small
+\begin{tabular}{llcccccccccc}
+\toprule
+Model & Method & Simple & Multi & Pref. & Held-out & Impossible & Ambiguous & All & Exact & s/req \\
+\midrule
+1.5B & Structured & 4/4 & 4/4 & 4/4 & 2/4 & 4/4 & 0/5 & 18/25 & 11/20 & 27.5 \\
+1.5B & Reflect (rules) & 4/4 & 4/4 & 4/4 & 2/4 & 4/4 & 0/5 & 18/25 & 11/20 & 39.9 \\
+1.5B & Reflect (rules + LLM) & 4/4 & 3/4 & 4/4 & 2/4 & 4/4 & 0/5 & 17/25 & 10/20 & 49.7 \\
+\midrule
+3B & Structured & 4/4 & 4/4 & 4/4 & 4/4 & 4/4 & 0/5 & 20/25 & 16/20 & 33.5 \\
+3B & Reflect (rules) & 4/4 & 4/4 & 4/4 & 4/4 & 4/4 & 0/5 & 20/25 & 18/20 & 45.1 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Results.} With the 1.5B model, structured compilation and the rules variant obtain the same outcome on all 25 requests (18/25); adding the LLM critic gives 17/25. Mean latency rises from 27.5\,s to 39.9\,s (+45\%) and 49.7\,s (+81\%). On the two requests H1 and H2 the plan violates the gold request because the cold weather (``about 6 degrees'', ``freezing'') was missed. The 3B model solves all 20 requests that have a gold request, with no plan violating the gold constraints, in both configurations; reflection raises latency from 33.5\,s to 45.1\,s (+35\%). No configuration asks for clarification on any ambiguous request (0/5): the model either compiles a default plan or fails to produce a valid output.
+
+\textbf{Findings.} (i) \emph{Detection (1.5B).} The compiler misread 9 of the 20 requests with a gold request. In the rules variant, the rules critic ended with an unresolved warning naming the faulty field in all 9 (the three held-out misreadings included) and raised no rule issue on the 11 correct compilations (on two of them, impossible requests, only the planner's infeasibility flag remains). (ii) \emph{Repair (1.5B).} In all 9 cases the final constraints of the rules variant equal those of structured compilation: the model did not repair a misreading even when told which field to change. With the LLM critic, one misreading was partly repaired (H1: one of three wrong fields) and one correct compilation was lost (M1). (iii) The LLM critic ended with an unresolved warning on 9 of the 10 correct compilations of its variant; all nine are false alarms. (iv) \emph{Repair (3B).} The 3B model misread 4 requests (S3, M1, H1, H3). After reflection the constraints of S3 and M1 equal the gold ones, while H1 and H3 keep an unresolved rules warning. The two repaired requests already had valid plans, so the number of correct outcomes does not change. The rules critic raised no rule issue on the 16 correct compilations. (v) \emph{Silent errors.} With the 1.5B model, two plans (three with the LLM critic: H1, H2 and M1) violate the gold constraints; the validator cannot see them because they satisfy the compiled constraints. (vi) With the 1.5B model, two of the four impossible requests (I1, I4) are reported infeasible although the compiled constraints were wrong, so these successes are partly accidental; with the 3B model all four compilations are exact.
+
+\section{Limitations}
+The benchmark is small (25 requests, one run at temperature 0) and exploratory, and the cause of the regression of the variant with the LLM critic on one request (M1), where the other two configurations compiled correctly, was not isolated. The rules critic only knows English cue words; it was written by the authors who also wrote the held-out requests, so these cases measure generalisation only weakly. The few-shot examples were replaced after a diagnostic run showed that one duplicated a benchmark case and leaked into other compilations. The acceptance rule was made stricter after an earlier run, in which a correction made an impossible request feasible by dropping an exclusion; the reported results come from a run with the corrected code; apart from this request, the two runs gave identical outcomes for all three configurations. Only two model sizes were tested, and the 3B result (2 repairs out of 4 misreadings) is too small to generalise. The wardrobe and wear history are synthetic, warmth is a simplified rating, colour preference is not an aesthetic model, and ambiguity detection failed for all configurations (0/5). This work is a reduced version of the initial REWEAR proposal: it keeps the compile-then-verify idea, but replaces the planned CP-SAT solver by exact dynamic programming and does not implement the LLM-scored compatibility matrix, penalties learned from refusals, the 150-request benchmark with 1-, 3- and 7-day horizons, human ratings or the planner-LLM baselines; the direct-LLM baseline is not part of the final table. Code and drafts were prepared with the help of an AI assistant; all reported numbers come from the released scripts.
+
+\section{Conclusion}
+Verification guarantees the hard constraints that were compiled, but not that the request was understood. On our benchmark, a deterministic critic detected every misreading of a 1.5B model without false alarms on the correct compilations, but this model could not correct them, so reflection cost latency (+45\%) without any gain, and an additional LLM critic produced mostly false alarms. A 3B model repaired two of its four misreadings for +35\% latency, which suggests that repair depends on model size, but this is too small a sample to conclude.
+
+\bibliography{mybibfile}
+\end{document}

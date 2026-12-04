@@ -1,0 +1,126 @@
+\documentclass{ecai}
+\usepackage{latexsym}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{color}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+
+\begin{document}
+\begin{frontmatter}
+\paperid{1}
+\title{REWEAR: Multi-Day Outfit Planning with an LLM Constraint Compiler, a CP-SAT Optimiser and the WARDROBE-PLAN Benchmark}
+\author[A]{\fnms{Sarah}~\snm{\TODO{surname}}}
+\author[A]{\fnms{Maria}~\snm{\TODO{surname}}}
+\author[A]{\fnms{Amine}~\snm{Benhamaid}\thanks{Corresponding author. Email: \TODO{email}.}}
+\address[A]{\TODO{affiliation}; course INF2511M, Theory and Practical Applications of Large Language Models}
+
+\begin{abstract}
+We present REWEAR, a system that plans one to seven days of outfits from an owned wardrobe, the real weather forecast and a free-text request. A local 7B LLM (Qwen2.5 served by Ollama, CPU only) only \emph{compiles} the request into hard constraints; a CP-SAT model plans all days jointly, optimises garment compatibility, rotation and learned preferences, explains infeasible requests with a minimal conflicting set of constraints, and an independent validator re-checks every plan. Deterministic guards ask for clarification on ambiguous requests and fix the planning horizon and formal days in Python. We introduce WARDROBE-PLAN, a reproducible benchmark of 150 requests over five synthetic wardrobes of 30--50 garments with 1-, 3- and 7-day horizons and gold constraints, and compare five systems. On the 36 requests run by every system, REWEAR is correct on 33 (91.7\%), against 17 (47.2\%) when the LLM selects the outfits with validator feedback and 6 (16.7\%) when it selects them alone; only the solver-based systems detect infeasible requests, and REWEAR uses one LLM call per request instead of 8.8. On 18 held-out requests that were not looked at during development, REWEAR is correct on 16. LLM pair ratings for garment compatibility show a strong order effect: the two orders of a pair disagree on 71\% of pairs.
+\end{abstract}
+\end{frontmatter}
+
+\section{Introduction}
+LLMs understand free-form requests but are unreliable when several explicit constraints must hold at the same time, and planning benchmarks show that this gets worse as the horizon grows \cite{valmeekam2023planning,xie2024travelplanner}. Letting the LLM produce the plan therefore gives no guarantee. Using the LLM only as a \emph{compiler} for a symbolic solver \cite{pan2023logiclm} guarantees the constraints that were compiled, but not that the request was understood, nor that the plan is a good one. REWEAR follows the second route with a small local model, a realistic setting for private data such as a personal wardrobe, and asks three questions: (i) how much does handing the outfit selection to a solver help, compared with an LLM that plans, with or without validator feedback; (ii) what does joint optimisation add over finding any valid plan; (iii) can a local LLM provide usable garment-compatibility scores. This work implements the full REWEAR proposal of the course (CC1): CP-SAT optimisation, an LLM-scored compatibility matrix, preference learning from feedback, infeasibility diagnosis, the 150-request benchmark with 1-, 3- and 7-day horizons and the planner-LLM baselines. Demo video: \texttt{\TODO{video URL}}; code: \texttt{https://github.com/segmentSK9/LLM} (branch \texttt{AmineV1}).
+
+\section{System overview}
+\textbf{Data and constraints.} Each garment has a category (top, bottom, shoes, jacket), a formality (casual/formal), a warmth rating (1--3), a colour, an availability flag, a lifetime wear count and, optionally, a number of remaining wears before laundry and a style. A request covers one to seven consecutive days. \emph{Hard} constraints: per-day formality, minimum warmth (from the text, otherwise from the Open-Meteo forecast), excluded garments, unavailable garments, remaining wears, and optionally no identical trousers on consecutive days. \emph{Soft} objectives: pair compatibility, rotation, wear history and learned preferences.
+
+\textbf{Pipeline} (Figure~\ref{fig:arch}). (1) A deterministic \emph{precheck} (English and French cue words) returns a clarification question, without any LLM call, for ambiguous references (``my favourite outfit''), unsupported constraints (rain gear, ``matching''), more than seven days, contradictions and requests without any anchor. (2) The LLM compiles the request into JSON constrained by a JSON schema (temperature 0), with a short prompt listing garments as \texttt{id: name (colour category)}. (3) Python fixes two error types that the 7B model makes often: the horizon (number of days and first day are taken from the text, never dropping a day the user named) and formal days (a clause naming exactly one day and a formal event makes that day formal; never the reverse). Missing warmth is filled from the forecast. (4) CP-SAT plans all days jointly (Section~\ref{sec:opt}). (5) An independent validator re-checks every hard constraint, and a grounding check compares the compiled constraints with the text (e.g.\ a formal day without a formal cue, an exclusion the user never mentioned) and warns the user.
+
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[font=\small, node distance=5mm and 6mm, box/.style={draw, rounded corners, align=center, minimum height=8mm, inner sep=3pt}, arr/.style={-{Stealth}, thick}]
+\node[box] (u) {User\\request};
+\node[box, right=of u] (g) {Precheck\\(rules)};
+\node[box, right=of g] (c) {LLM compiler\\(JSON schema)};
+\node[box, right=of c] (h) {Horizon, formal\\days, forecast};
+\node[box, below=of h] (p) {CP-SAT\\planner};
+\node[box, left=of p] (v) {Validator +\\grounding};
+\node[box, left=of v] (o) {Verified\\outfits};
+\node[box, below=of p] (m) {Compatibility\\matrix (LLM)};
+\node[box, left=of m] (f) {Learned\\preferences};
+\draw[arr] (u)--(g); \draw[arr] (g)--(c); \draw[arr] (c)--(h); \draw[arr] (h)--(p); \draw[arr] (p)--(v); \draw[arr] (v)--(o);
+\draw[arr] (m)--(p); \draw[arr] (f)--(p);
+\draw[arr, dashed] (g.north) -- ++(0,4mm) -| node[above, pos=.25] {clarification} (u.north);
+\draw[arr, dashed] (o.south) |- node[below, pos=.75] {feedback} (f.west);
+\end{tikzpicture}}
+\caption{REWEAR. The LLM only compiles the request (and, offline, rates garment pairs); Python fixes the horizon and the formal days, CP-SAT plans and explains infeasibility, and the validator re-checks every plan.}
+\label{fig:arch}
+\end{figure}
+
+\section{Optimisation, explanation and learning}
+\label{sec:opt}
+\textbf{CP-SAT model.} One Boolean $x_{d,i}$ per day $d$ and garment $i$, with exactly one top, bottom and pair of shoes per day and at most one jacket. Each hard-constraint group (formality and warmth of a day, an exclusion, an unavailable garment, a wear limit, no repeat on a day) is enforced only through an \emph{assumption literal}. The objective, maximised with OR-Tools CP-SAT \cite{ortools} (8 workers, 10\,s limit, integer coefficients), sums pair compatibility centred at 0.5 (pair variables linearised in one direction according to the sign of their weight), a penalty per extra wear of a garment, a penalty for every pair of days with the same top, bottom and shoes, a reward per distinct garment used, a penalty proportional to lifetime wear, a penalty per jacket (outerwear only when useful) and the learned preference weights. The backtracking planner of the earlier versions is kept as a baseline; on 300 random cases both agree on feasibility and every CP-SAT plan passes the validator.
+
+\textbf{Infeasibility diagnosis.} When the problem is infeasible, CP-SAT returns a sufficient set of failed assumptions, which we shrink by deletion to a minimal conflicting set \cite{junker2004quickxplain}, e.g.\ ``Thursday formal and cold, but the only warm formal jacket is excluded''. Each constraint of the set is relaxed in turn; only relaxations that make the problem feasible are suggested, and none is applied without the user.
+
+\textbf{LLM compatibility matrix.} The LLM rates how well garments go together (1--5) in batches: one anchor and up to eight candidates of a partner category, with a JSON schema that forces one rating per candidate. Only pairs that can appear in one outfit are rated (same formality). To reduce position bias \cite{zheng2023judge,wang2024fair}, every pair is rated in both orders (each garment once as anchor), candidate lists are shuffled with a fixed seed, and the score is the mean of both ratings, normalised to $[0,1]$. Ratings are cached on disk, keyed by model, prompt version and garment attributes, so they are reused across requests and restarts; colour-harmony rules are the fallback.
+
+\textbf{Preference learning.} Under each outfit the user can like or dislike it, with an optional reason. Keyword rules (EN/FR), and optionally an LLM extraction validated against the wardrobe, update bounded weights ($[-3,3]$) on garments, colours, neutral versus colourful garments and colour pairs, used as soft terms of the objective. Subjective feedback never changes a hard constraint by itself: ``never again'' creates a \emph{pending} exclusion that becomes hard only after explicit confirmation, and everything learned can be inspected and reverted.
+
+\section{Demonstration}
+The Streamlit interface takes a city and a free-text request, for instance ``Plan my outfits from Tuesday to Thursday, I have a job interview on Wednesday, don't use my olive chinos'', and shows the real forecast, the constraints that the LLM understood with their source (text or forecast), the verified outfits and any grounding warning. An ambiguous request gets a clarification question. For an infeasible request it shows the minimal conflict in plain language and the relaxations that would work. A \emph{Feedback} button under each outfit feeds the preference model; pending exclusions ask for confirmation. The sidebar switches between CP-SAT and the backtracking baseline and turns the LLM compatibility scores on or off; the wardrobe tab edits garments, rates the compatibility matrix with a progress bar and lists what REWEAR has learned.
+
+\section{Evaluation}
+\textbf{WARDROBE-PLAN.} A seeded generator (byte-for-byte reproducible, tested) builds five wardrobes (W1--W5, 30 to 50 garments) and 150 requests: horizons of 1, 3 and 7 days (50 each); complexity L1 (dress code only), L2 (two of: formal event, stated temperature, exclusion) and L3 (all three, several of each, sometimes repeats allowed); 20\% in French; 12 deliberately infeasible. Each request carries its own ``today'', a synthetic 7-day forecast and gold constraints.
+
+\textbf{Systems.} All receive the same text, wardrobe, date and forecast. \textbf{S0}: gold constraints and backtracking. \textbf{S1}: the LLM alone lists the days, then chooses each day's outfit. \textbf{S2}: the LLM compiles the constraints and chooses each day's outfit; the validator's violations are fed back for up to two repair rounds. \textbf{S3}: gold constraints and CP-SAT with colour rules. \textbf{S4}: REWEAR (precheck, compilation, horizon and formal-day resolution, forecast, CP-SAT with the LLM compatibility matrix). S0 and S3 bound what perfect compilation would give.
+
+\textbf{Protocol and metrics.} Model: Qwen2.5-7B-Instruct \cite{qwen25} (\texttt{qwen2.5:7b}, Q4\_K\_M) served by Ollama, used as released, temperature 0, one run, on an 8-core CPU without GPU. S0 and S3 ran on all 150 requests. Because an LLM run takes 0.5 to 15 minutes per request on this CPU, S1, S2 and S4 ran on 36 requests: two per horizon $\times$ complexity cell from W1 (18, the development set) and from W2--W5 (18, held-out). A plan is correct if it satisfies the \emph{gold} constraints (a misunderstanding is an error); an infeasible request is correct if reported infeasible. We also report per-constraint satisfaction, invented garment IDs, precision, recall and F1 of the compiled constraints over atomic constraints, repeated outfits, the Gini coefficient of wear per wardrobe, two aesthetic proxies (colour rules; LLM compatibility), LLM calls, tokens and time, with Wilson intervals \cite{wilson1927} for rates and percentile bootstrap intervals \cite{efron1993bootstrap} for means.
+
+\begin{table*}[t]
+\caption{Results on the 36 requests run by every system (18 development requests from W1, 18 held-out requests from W2--W5). Setup: source of the constraints / who chooses the outfits (S0, S3: gold constraints; S1: the LLM plans directly; S2: the LLM compiles and plans, with validator feedback; S4: LLM compilation corrected in Python). W1, Held-out, All: cases correct/total, with the 95\% Wilson interval in \%. Infeas.: infeasible requests detected (all three are in W1). F1 and Exact: compiled constraints against the gold ones. Inv.: plans containing a garment ID that is not in the wardrobe. Rep.: repeated whole outfits per plan. Gini: inequality of wear (lower is more even). Calls and s: LLM calls and seconds per request. One run.}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccccccccc}
+\toprule
+System & Setup & W1 & Held-out & All [CI] & Infeas. & F1 & Exact & Inv. & Rep. & Gini & Calls & s \\
+\midrule
+S0 & gold / backtracking & 18/18 & 18/18 & 36/36 [90, 100] & 3/3 & -- & -- & 0\% & 0.12 & 0.53 & 0 & 0.02 \\
+S1 & -- / LLM & 5/18 & 1/18 & 6/36 [8, 32] & 0/3 & -- & -- & 17\% & 0.42 & 0.71 & 4.3 & 117 \\
+S2 & LLM / LLM + feedback & 11/18 & 6/18 & 17/36 [32, 63] & 0/3 & 0.95 & 23/36 & 22\% & 0.47 & 0.68 & 8.8 & 288 \\
+S3 & gold / CP-SAT & 18/18 & 18/18 & 36/36 [90, 100] & 3/3 & -- & -- & 0\% & 0.00 & 0.49 & 0 & 3.4 \\
+S4 (REWEAR) & LLM + Python / CP-SAT & 17/18 & 16/18 & 33/36 [78, 97] & 3/3 & 0.96 & 24/36 & 0\% & 0.00 & 0.50 & 1.0 & 44 \\
+\bottomrule
+\end{tabular}}
+\label{tab:main}
+\end{table*}
+
+\begin{table}[t]
+\caption{Backtracking (S0) versus CP-SAT (S3), both with gold constraints, on all 150 requests (138 feasible).}
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+Metric & S0 & S3 \\
+\midrule
+Correct outcome & 150/150 & 150/150 \\
+Gini of wear (mean over wardrobes) & 0.499 & 0.468 \\
+Wardrobe coverage per plan & 26.7\% & 29.3\% \\
+Repeated outfits per plan & 0.07 & 0.00 \\
+Colour-rule proxy & 0.77 & 0.86 \\
+Seconds per request & 0.02 & 3.6 \\
+\bottomrule
+\end{tabular}
+\label{tab:cpsat}
+\end{table}
+
+\textbf{Results.} Table~\ref{tab:main} compares the five systems. REWEAR (S4) is correct on 33 of 36 requests, S2 on 17 and S1 on 6; S0 and S3, which receive the gold constraints, are correct on all of them. Only the solver-based systems report the three infeasible requests as infeasible; S1 and S2 always return a plan. S1 and S2 also invent garment IDs in 17\% and 22\% of their plans (all on W2--W5, none on W1), never S4. The gap grows with the horizon: on 7-day requests S1 is correct on 0 of 12, S2 on 1 and S4 on 10; on L3 requests on 1, 2 and 9 of 12. S4 uses one LLM call and about 1{,}050 prompt tokens per request, against 8.8 calls and 12{,}800 tokens for S2, and is six times faster (44\,s versus 288\,s). Table~\ref{tab:cpsat} isolates the planner: with the same gold constraints, CP-SAT spreads wear more evenly, uses more of the wardrobe, never repeats a whole outfit and scores higher on the colour proxy, for 3.6\,s per request; on 40--50-garment wardrobes with 7 days it often stops at the 10\,s limit with a feasible, not proven optimal, plan.
+
+\textbf{Findings.} (i) \emph{Selection, not compilation, separates S2 from S4.} Both compile equally well (F1 0.95 and 0.96, exact compilation 23 and 24 of 36), but S2 then breaks constraints when the LLM picks garments, and two repair rounds do not fix 7-day plans. (ii) \emph{All three errors of S4 are compilation errors}: an exclusion mapped to the wrong garment (R121), ``Plan an outfit for Thursday'' compiled as two days (R003), and a day made formal without reason together with a wrong exclusion (R109). The solver never violated a constraint it received, and the validator cannot see these errors because the plans satisfy the compiled constraints. (iii) \emph{Development fixes.} The first S4 run on W1 was correct on 16 of 18 and repeated whole outfits on 7-day plans (0.67 per plan): one error was an interview day compiled as casual, and the compatibility term made re-wearing the best outfit pay off. We then added the Python formal-day rule and the outfit-repeat penalty: 17 of 18 on W1, no repeated outfits, and S3 repeats dropped from 0.09 to 0 per plan on the 150 requests. Because these fixes were designed while looking at W1, the held-out result (16 of 18; compilation F1 0.94 versus 0.97 on W1) is the one to quote; the two held-out errors were deliberately left unfixed. (iv) \emph{Compatibility ratings.} For W1, 77 calls (about 9\,s each) produced 284 ratings, covering all 142 pairs in both orders. The two orders disagree on 71\% of pairs (mean absolute difference 1.02 points on the 1--5 scale) and ratings decrease with the position in the candidate list (Pearson $r=-0.30$); averaging both orders reduces this bias but cannot remove it. We then rated W2--W5 the same way and ran S4 on the 18 held-out requests with and without the ratings (unrated pairs score neutral). Correctness is unchanged (16 of 18 in both, same errors), as expected since compatibility is a soft term. With the ratings, the independent colour-rule proxy rises from 0.77 to 0.83, wardrobe coverage per plan from 28\% to 31\% and the Gini of wear falls from 0.57 to 0.52; the LLM-compatibility proxy rises from 0.64 to 0.88, but S4 optimises it, so this last number is circular. Without human ratings we cannot claim that the outfits look better. (v) \emph{Live requests.} On the hand-written cases of \texttt{evaluation/live.py} (Monday as ``today''), the structured pipeline is correct on 10 of 10 in 15.5\,s on average, against 7 of 10 before the horizon was fixed in Python; direct generation by the LLM is correct on 2 of 5 (52\,s) and native tool calling on 5 of 10 (113\,s; unverified plans, call limit reached), so it stays experimental. The precheck asks for clarification on all 5 ambiguous requests in both modes, without calling the LLM.
+
+\section{Limitations}
+LLM systems ran once, at temperature 0, on 36 of the 150 requests, so the intervals are wide (S4: 78--97\%); S1 and S2 were stopped several times by the operating system for lack of memory and resumed, which does not change their outputs. The development fixes were chosen after seeing the W1 sample; only the 18 held-out requests are a clean test, and they contain no infeasible request. Requests are generated from templates by the authors, so the precheck, the horizon rules and the formal-day rule match their phrasings well; real users will phrase things differently, and these rules are heuristics in two languages. The wardrobes, wear histories and benchmark forecasts are synthetic; warmth is a 1--3 rating and formality is binary; rain and images are not handled; garment names stay in English in French requests. Aesthetic quality is only measured by proxies: no human ratings were collected (an export script prepares pairs for rating), and the LLM-compatibility proxy is circular for S4, which optimises it. The LLM ratings show a strong order effect. Preference learning and infeasibility explanations are covered by unit tests (120 automated tests) but were not evaluated with users. CP-SAT reaches its time limit on the largest wardrobes. Code and drafts were prepared with the help of an AI assistant; all reported numbers come from the released scripts and raw outputs.
+
+\section{Conclusion}
+Handing outfit selection to a solver is what makes a small local LLM usable for multi-day planning: with the same 7B model and the same compilation quality, REWEAR is correct on 33 of 36 requests (16 of 18 held-out) against 17 when the LLM chooses the outfits with validator feedback, detects every infeasible request, never invents garments and needs one LLM call instead of nine. Joint CP-SAT optimisation improves rotation and colour harmony at no cost in correctness, and turns infeasibility into a minimal, explainable conflict. The remaining errors are misread requests, which verification against the compiled constraints cannot see; the deterministic horizon and formal-day rules removed some of them, and LLM-rated compatibility, although cheap to cache, needs a human study before it can be trusted.
+
+\bibliography{mybibfile}
+\end{document}

@@ -131,7 +131,7 @@ Machine : processeur 8 cœurs, sans GPU, `qwen2.5:7b` via Ollama. Tableaux compl
 L'erreur restante de S4 (R121) est une erreur de compilation : une exclusion (« beige bomber jacket ») attribuée au mauvais vêtement.
 
 ### Contrôle sur des demandes jamais vues (W2 à W5)
-Les deux corrections ont été conçues en regardant les 18 demandes de W1 : leur gain y est optimiste. S4 a donc été mesuré ensuite, sans aucune modification du code, sur 18 autres demandes (garde-robes W2 à W5, 2 par case horizon × complexité). Les notes de compatibilité LLM n'existent que pour W1 : sur W2 à W5, S4 tourne sans elles (paires non notées = score neutre).
+Les deux corrections ont été conçues en regardant les 18 demandes de W1 : leur gain y est optimiste. S4 a donc été mesuré ensuite, sans aucune modification du code, sur 18 autres demandes (garde-robes W2 à W5, 2 par case horizon × complexité). Les notes de compatibilité LLM ont ensuite été calculées pour W2 à W5 et S4 a été relancé avec elles (chiffres ci-dessous) ; l'ablation avec/sans notes est plus bas.
 
 | | S1 (LLM seul) | S2 (LLM + validateur) | S4 sur W1 (vu) | **S4 sur W2-W5 (jamais vu)** | S0, mêmes demandes | S3, mêmes demandes |
 |---|---|---|---|---|---|---|
@@ -140,11 +140,23 @@ Les deux corrections ont été conçues en regardant les 18 demandes de W1 : leu
 | F1 de compilation | — | 0,94 | 0,97 | 0,94 [0,89, 0,98] | — | — |
 | Tenues répétées par plan | 0,17 | 0,39 | 0,00 | 0,00 | 0,00 | 0,00 |
 | Appels LLM par demande | 4,3 | 9,8 | 1,0 | 1,0 | 0 | 0 |
-| Secondes par demande | 117 | 310 | 46,9 | 49,9 | 0,0 | 5,0 |
+| Secondes par demande | 117 | 310 | 46,9 | 40,6 | 0,0 | 5,0 |
 
-S1 s'effondre sur les garde-robes plus grandes (1 demande correcte sur 18, contre 5 sur 18 sur W1). S2 tombe à 33 % sur les demandes jamais vues (61 % sur W1), alors qu'il compile aussi bien que S4 (F1 0,94 dans les deux cas) : ses erreurs viennent du choix des tenues par le LLM, que les tours de correction ne rattrapent pas sur les plans de 7 jours. Il fait 10 fois plus d'appels LLM et 16 fois plus de tokens de prompt (15 737 contre 958) que S4, pour 6 fois plus de temps.
+S1 s'effondre sur les garde-robes plus grandes (1 demande correcte sur 18, contre 5 sur 18 sur W1). S2 tombe à 33 % sur les demandes jamais vues (61 % sur W1), alors qu'il compile aussi bien que S4 (F1 0,94 dans les deux cas) : ses erreurs viennent du choix des tenues par le LLM, que les tours de correction ne rattrapent pas sur les plans de 7 jours. Il fait 10 fois plus d'appels LLM et 16 fois plus de tokens de prompt (15 737 contre 1 139) que S4, pour 6 fois plus de temps.
 
 Les 18 demandes jamais vues sont toutes faisables : la détection d'infaisabilité n'y est pas testée. Les 2 erreurs sont encore des erreurs de compilation, que les corrections ne couvrent pas : R003 (« Plan an outfit for Thursday » compilé en 2 jours) ; R109 (vendredi mis en formel sans raison, une exclusion attribuée au mauvais vêtement). Elles n'ont **pas** été corrigées, pour garder ce contrôle honnête.
+
+#### Ablation : S4 avec ou sans notes de compatibilité LLM (18 demandes W2-W5)
+| | sans notes | avec notes |
+|---|---|---|
+| Résultat correct | 16/18 (88,9 % [67, 97]) | 16/18 (88,9 % [67, 97]) |
+| Proxy règles de couleur (indépendant) | 0,77 | 0,83 |
+| Couverture de la garde-robe par plan | 28,3 % | 31,4 % |
+| Gini du port | 0,568 | 0,517 |
+| Proxy compatibilité LLM (circulaire : S4 l'optimise) | 0,64 | 0,88 |
+| Secondes par demande | 49,9 | 40,6 |
+
+Même exactitude et mêmes erreurs (la compatibilité est un terme souple). Les notes améliorent les proxys et la rotation, mais sans notes humaines on ne peut pas affirmer que les tenues sont plus belles. Les deux ordres de notation divergent sur 67 à 73 % des paires de W2 à W5 (71 % sur W1). Détail : `benchmark/results/ablation/ablation.md`.
 
 ### Évaluation en direct (`evaluation/live.py`, code final)
 10 cas réalistes + 5 demandes ambiguës, « aujourd'hui » fixé à un lundi. Résultats dans `evaluation/live_results.csv` (ancienne version gardée dans `live_results_avant_horizon.csv`).
