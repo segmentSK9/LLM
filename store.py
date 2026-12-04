@@ -112,6 +112,14 @@ class Store:
         for i in item_ids or []: laundry.pop(i,None)
         self._write('laundry.json',laundry)
 
+    # ---------- learned preferences (soft) and confirmed exclusions (hard) ----------
+    def preferences(self):
+        from preferences import Preferences
+        return Preferences(self._read('preferences.json',{}))
+
+    def save_preferences(self, prefs):
+        self._write('preferences.json',prefs.to_dict())
+
     # ---------- planning view ----------
     def effective_wardrobe(self, respect_laundry=True):
         """Wardrobe annotated with remaining_wears (laundry capacity) and wear_count (lifetime)."""

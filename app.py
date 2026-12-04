@@ -3,9 +3,12 @@ import html
 import json
 import base64
 import streamlit as st
-from agent import run_agent, run_structured, repair_options
+from agent import run_agent, run_structured, repair_options, warm_up
 from examples import EXAMPLES
 from outfit_planner import plan_outfits
+from cpsat_planner import plan_cpsat
+from compatibility import CompatibilityMatrix, rule_score
+from preferences import extract_llm
 from validator import validate_plan
 from schema import WEEKDAYS
 from store import Store
@@ -183,6 +186,17 @@ def piece_rows(pieces, no_jacket=False):
 def section(title, aside=''):
     st.html(f'<div class="rw-sec"><h2>{esc(title)}</h2>{f"<span>{esc(aside)}</span>" if aside else ""}</div>')
 
+@st.cache_resource(show_spinner=False)
+def start_model():
+    """Load the local model in the background once per server, so the first request does not pay the cold start."""
+    import threading
+    def run():
+        try: warm_up()
+        except Exception: pass  # Ollama not running: the request itself will report it
+    threading.Thread(target=run,daemon=True).start()
+    return True
+
+
 def status(text, ok=True):
     st.html(f'<p class="rw-status{"" if ok else " bad"}"><span class="dot"></span>{esc(text)}</p>')
 
@@ -205,9 +219,25 @@ with st.sidebar:
     respect_laundry=st.toggle('Respect laundry limits when planning',value=True)
     st.html('<p class="rw-side">AI assistant</p><p>Runs a local model through Ollama. Used by the AI assistant tab only.</p>')
     mode=st.radio('Planning method',['Structured LLM + Python tools','Experimental native tool calling'],format_func=lambda x:'Reliable · structured LLM' if x.startswith('Structured') else 'Research · native tool calling')
+    st.html('<p class="rw-side">Planner</p><p>CP-SAT plans all days together and optimises compatibility, rotation and your preferences. Backtracking is the original baseline.</p>')
+    planner_name=st.radio('Planner',['cpsat','backtracking'],key='planner',format_func=lambda x:'Optimised · CP-SAT' if x=='cpsat' else 'Baseline · backtracking',label_visibility='collapsed')
+    use_llm_compat=st.toggle('Use LLM compatibility scores',value=True,help='Garment pairs rated by the local LLM (My wardrobe tab). Pairs not rated yet use colour-harmony rules.')
+    llm_feedback=st.toggle('Let the LLM read feedback the rules do not understand',value=False,help='Keyword rules read your feedback first; the LLM is only asked when they find nothing.')
 
 wardrobe=store.effective_wardrobe(respect_laundry)
 index={x['id']:x for x in wardrobe}
+prefs=store.preferences()
+hard_excluded=[i for i in prefs.hard_exclusions if i in index]
+compat_matrix=CompatibilityMatrix(store.dir/'compat_cache.json',fallback=rule_score)
+compat_coverage=compat_matrix.coverage(wardrobe)
+compat_fn=compat_matrix if use_llm_compat and compat_coverage>0 else rule_score
+
+
+def make_plan(w, request):
+    """The selected planner. Confirmed permanent exclusions are added as hard constraints."""
+    r={**request,'forbidden_item_ids':sorted(set(request['forbidden_item_ids'])|set(hard_excluded))}
+    if planner_name=='cpsat': return plan_cpsat(w,r,compat=compat_fn,prefs=prefs if prefs else None,time_limit=5)
+    return plan_outfits(w,r)
 laundry=store.laundry()
 history=store.history()
 clean=[x for x in wardrobe if x['available'] and x['remaining_wears']!=0]
@@ -264,6 +294,33 @@ def record_button(o, key, i):
         store.record_worn(TODAY,o); st.rerun()
 
 
+def feedback_controls(o, key):
+    """Accept or reject an outfit, optionally saying why. Learned preferences are soft; see preferences.py."""
+    with st.popover('Feedback',width='stretch'):
+        with st.form('fb_'+key,clear_on_submit=True):
+            verdict=st.radio('Your verdict',['accept','reject'],format_func=lambda v:'I like it' if v=='accept' else 'Not for me',horizontal=True,key='fbv_'+key)
+            reason=st.text_input('Why? (optional)',placeholder="I don't like this colour combination",key='fbt_'+key)
+            if st.form_submit_button('Send feedback'):
+                try:
+                    out=prefs.add_feedback(o,verdict,reason,wardrobe,date=TODAY,llm_extractor=extract_llm if llm_feedback else None)
+                    store.save_preferences(prefs)
+                    st.session_state['feedback_note']=f"Thanks. {len(out['updates'])} preference update{'s' if len(out['updates'])!=1 else ''} learned ({out['extraction']}); future plans use them."
+                    st.rerun()
+                except Exception as e: st.error(f'Could not record the feedback: {e}')
+
+
+def pending_exclusions():
+    """Subjective feedback never becomes a hard constraint without an explicit confirmation."""
+    for i in [x for x in prefs.pending if x in index]:
+        with st.container(key='panel_pending_'+i):
+            st.html(f'<p class="rw-status bad"><span class="dot"></span>You said you do not want to wear {esc(index[i]["name"])} again. It is now avoided when possible. Exclude it from every plan?</p>')
+            a,b=st.columns(2)
+            if a.button('Exclude it from every plan',key='confirm_'+i,type='primary'):
+                prefs.confirm_exclusion(i); store.save_preferences(prefs); st.rerun()
+            if b.button('Just avoid it',key='dismiss_'+i):
+                prefs.dismiss_exclusion(i); store.save_preferences(prefs); st.rerun()
+
+
 def show_plan(plan, request, dates=None, allow_record=False, key='week'):
     """Verified outfits, at most four per row, each day as one panel."""
     outfits=plan['outfits']; days={d['day']:d for d in request['days']}
@@ -275,6 +332,7 @@ def show_plan(plan, request, dates=None, allow_record=False, key='week'):
                 when=('<span class="today">Today</span>' if date==TODAY else f'<span>{short_date(date)}</span>') if date else ''
                 st.html(f'<div class="rw-dayhead"><b>{esc(o["day"])}</b>{when}</div>'+outfit_html(o,days.get(o['day'])))
                 if allow_record and date==TODAY: record_button(o,key,i)
+                feedback_controls(o,f'{key}_{i}')
 
 
 week_tab, ai_tab, closet_tab, history_tab, about_tab=st.tabs(['This week','AI assistant','My wardrobe','History','How it works'])
@@ -298,6 +356,9 @@ with week_tab:
         fc=week_fc[:n_days]
         dates=[f['date'] for f in fc]
         section('Your outfits',f'{place["name"]}, {place["country"]} · Open-Meteo, mean feels-like of the day')
+        if 'feedback_note' in st.session_state: status(st.session_state.pop('feedback_note'))
+        pending_exclusions()
+        if hard_excluded: st.caption('Always left out (your choice): '+', '.join(index[i]['name'] for i in hard_excluded)+'. Manage this in My wardrobe.')
         status_col,avoid_col=st.columns([9,3])
         avoid=avoid_col.checkbox('No same trousers two days running',value=True)
         days=[]; slots=[]; cols_n=grid_columns(len(fc))
@@ -318,9 +379,10 @@ with week_tab:
         request={'days':days,'avoid_same_bottom_consecutive_days':avoid,'forbidden_item_ids':excluded}
         # Plan as soon as the inputs change. Recording today's wear does not re-plan:
         # the plan already counted that wear, so the later days stay as shown.
-        state_key=json.dumps([request,limits,respect_laundry,[(x['id'],x['available'],x['formality'],x['warmth']) for x in wardrobe]])
+        state_key=json.dumps([request,limits,respect_laundry,[(x['id'],x['available'],x['formality'],x['warmth']) for x in wardrobe],
+                              planner_name,use_llm_compat,compat_coverage,prefs.weights,hard_excluded])
         if st.session_state.get('week',(None,))[0]!=state_key:
-            plan=plan_outfits(wardrobe,request)
+            plan=make_plan(wardrobe,request)
             verification=validate_plan(wardrobe,request,plan) if plan['status']=='success' else None
             st.session_state['week']=(state_key,plan,verification)
         _,plan,verification=st.session_state['week']
@@ -336,12 +398,15 @@ with week_tab:
                 with slots[i]:
                     st.html(outfit_html(o))
                     if dates[i]==TODAY: record_button(o,'week',i)
+                    feedback_controls(o,f'week_{dates[i]}')
             if dates[0]!=TODAY: st.caption('The forecast does not start today in your timezone; recording is only offered for today.')
         elif plan['status']!='success':
             with st.container(key='panel_infeasible'):
-                options=repair_options(wardrobe,request)
+                options=list(plan['diagnosis']['relaxations']) if plan.get('diagnosis') else repair_options(wardrobe,request)
                 if respect_laundry and laundry: options.append('do the laundry (mark garments as washed in My wardrobe)')
                 st.write('What would make it work (nothing is changed for you): '+('; '.join(options) or 'nothing found.'))
+
+start_model()
 
 with ai_tab:
     section('Describe the days ahead')
@@ -355,7 +420,8 @@ with ai_tab:
         st.session_state.pop('result',None)
         try:
             with st.spinner('Your LLM is interpreting your request and planning outfits…'):
-                result=(run_structured if mode.startswith('Structured') else run_agent)(query,wardrobe,today=dt.date.fromisoformat(TODAY),forecast_days=week_fc)
+                if mode.startswith('Structured'): result=run_structured(query,wardrobe,today=dt.date.fromisoformat(TODAY),forecast_days=week_fc,planner=make_plan)
+                else: result=run_agent(query,wardrobe,today=dt.date.fromisoformat(TODAY),forecast_days=week_fc)
             st.session_state['result']=(query,mode,result)
         except Exception as e:
             st.error(f'Could not complete the LLM session: {e}')
@@ -364,6 +430,10 @@ with ai_tab:
         q,m,r=st.session_state['result']
         if (q,m)!=(query,mode):
             status('Your request or method changed. Create the outfits again to update them.',ok=False)
+        elif r.get('clarification'):
+            section('Please clarify your request','nothing was planned')
+            status(r['answer'],ok=False)
+            st.caption('REWEAR asks instead of guessing when a request is ambiguous, unsupported or conflicting.')
         else:
             req=r['request']; p=r['plan']; v=r['verification']
             section('What the model understood','check it against your words')
@@ -385,7 +455,9 @@ with ai_tab:
             section('Your outfits')
             if p and p['status']=='infeasible': status(p['message'],ok=False)
             elif p and v and v['valid']:
-                status('All compiled constraints passed independent verification.')
+                if r.get('warnings'):
+                    status('The outfits pass verification, but the model may have misread your request. Check before using them: '+' '.join(r['warnings']),ok=False)
+                else: status('All compiled constraints passed independent verification and are supported by your request.')
                 show_plan(p,req,ai_dates,allow_record=True,key='result')
                 st.download_button('Download the verified plan (JSON)',json.dumps(p,indent=2),'plan.json',mime='application/json')
             else: status('No independently verified outfit plan is available.',ok=False)
@@ -440,6 +512,35 @@ with closet_tab:
                     if st.button('Delete garment',key='del_'+item['id']):
                         store.delete_item(item['id']); st.rerun()
 
+    section('Outfit compatibility',f'{compat_coverage:.0%} of garment pairs rated by the LLM')
+    with st.container(key='panel_compat'):
+        need=compat_matrix.calls_needed(wardrobe)
+        st.html('<p class="rw-quiet">The local LLM rates how well two garments go together (1 to 5), in both orders to reduce position bias. '
+                'Scores are cached and reused by every plan; pairs not rated use colour-harmony rules. Garments of different dress codes are never worn together, so they are not rated.</p>')
+        if need and st.button(f'Rate {need} groups of pairs with the LLM (about {need*10//60+1} min on CPU)',key='rate_pairs'):
+            bar=st.progress(0.0,text='Rating garment pairs…')
+            try:
+                compat_matrix.build(wardrobe,progress=lambda i,n:bar.progress(i/n,text=f'Rating garment pairs… {i}/{n}'))
+                st.rerun()
+            except Exception as e: st.error(f'The LLM could not rate the pairs: {e}. Ratings done so far are kept.')
+        elif not need: st.html('<p class="rw-quiet">Every pair of your current wardrobe is rated.</p>')
+
+    section('What REWEAR learned from your feedback',f'{len(prefs.feedback)} feedback{"s" if len(prefs.feedback)!=1 else ""}')
+    with st.container(key='panel_prefs'):
+        learned=prefs.describe(wardrobe)
+        if not learned and not hard_excluded:
+            st.html('<p class="rw-quiet">Nothing yet. Use <b>Feedback</b> under an outfit in This week: accept it, or say what you do not like.</p>')
+        for k,d in enumerate(learned[:12]):
+            a,b=st.columns([5,1])
+            a.html(f'<p class="rw-status{"" if d["weight"]>0 else " bad"}"><span class="dot"></span>{esc(d["text"].capitalize())} <span class="rw-quiet">· weight {d["weight"]:+.1f} (soft)</span></p>')
+            if b.button('Forget',key=f'forget_{k}'):
+                prefs.forget(d['feature']); store.save_preferences(prefs); st.rerun()
+        for i in hard_excluded:
+            a,b=st.columns([5,1])
+            a.html(f'<p class="rw-status bad"><span class="dot"></span>{esc(index[i]["name"])} is always left out <span class="rw-quiet">· hard, you confirmed it</span></p>')
+            if b.button('Allow again',key='unexclude_'+i):
+                prefs.remove_exclusion(i); store.save_preferences(prefs); st.rerun()
+
 with history_tab:
     section('What you wore',f'{len(history)} day{"s" if len(history)!=1 else ""} recorded')
     if not history:
@@ -466,9 +567,10 @@ with history_tab:
 with about_tab:
     section('How REWEAR plans an outfit')
     how=[('Sense','The forecast sets the warmth.','Real forecasts from Open-Meteo set the warmth needed each day, from the mean feels-like temperature. You can override it per day.'),
-         ('Plan','Python searches what you own.','It searches combinations of your garments that respect dress code, warmth, laundry limits and repetition rules, and tries rarely worn pieces first.'),
+         ('Plan','A solver optimises the whole period.','Google OR-Tools CP-SAT chooses every day at once. Dress code, warmth, laundry limits, exclusions and repetition are hard constraints; garment compatibility, rotation of rarely worn pieces and your learned preferences are optimised. If no plan exists, it names the conflicting requirements and the single changes that would fix them.'),
+         ('Learn','Your feedback shapes the next plans.','Accept or reject an outfit and say why. Preferences are soft: they change which outfits are chosen, never which rules are respected. Excluding a garment for good needs your explicit confirmation.'),
          ('Verify','A separate check reads the result.','An independent validator re-checks every rule on the finished plan. Only a plan that passes is shown as verified.'),
          ('Understand','Optional: plain language in.','In the AI assistant tab a local LLM translates your words into the same constraints. Its free text is never treated as verified.'),
          ('Limits','What it does not promise.','Warmth is a simplified three-level scale, not a physical model. The plan assumes no laundry during the planned days. Verification covers the compiled rules, not whether the LLM understood every word.')]
     st.html('<div class="rw-how">'+''.join(f'<div><h3>{a}</h3><p class="d">{b}</p></div><div class="panel"><p>{c}</p></div>' for a,b,c in how)+'</div>')
-    st.caption('REWEAR V2 · data stored locally in data/user/')
+    st.caption('REWEAR V5 · data stored locally in data/user/')

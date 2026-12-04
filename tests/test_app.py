@@ -12,6 +12,7 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 import weather
+import agent
 
 APP=str(Path(__file__).resolve().parent.parent/'app.py')
 TODAY=dt.date.today()
@@ -33,6 +34,7 @@ def fake_forecast(lat, lon, days, opener=None):
 def app(tmp_path, monkeypatch):
     monkeypatch.setenv('REWEAR_DATA_DIR',str(tmp_path))
     monkeypatch.setattr(weather,'geocode',fake_geocode)
+    monkeypatch.setattr(agent,'warm_up',lambda: False)
     monkeypatch.setattr(weather,'forecast',fake_forecast)
     st.cache_data.clear()
     at=AppTest.from_file(APP,default_timeout=TIMEOUT)
@@ -123,7 +125,8 @@ def test_excluding_all_shoes_is_infeasible(app):
     assert not at.exception and shoes
     plan=at.session_state['week'][1]
     assert plan['status']=='infeasible'
-    assert 'missing categories: shoes' in html_text(at)
+    assert 'you left out' in html_text(at)                    # CP-SAT names the conflicting exclusions
+    assert plan['diagnosis']['conflict']
     assert any('What would make it work' in m.value for m in at.markdown)
     assert 'I wore this today' not in labels(at)
 
@@ -163,3 +166,42 @@ def test_other_tabs_render(app):
     assert 'Never worn' in text and 'How REWEAR plans an outfit' in text
     assert sum(1 for b in at.get('popover'))>=18             # one Edit per garment + Add a garment
     assert 'Nothing recorded yet' in text
+
+
+def test_ambiguous_request_asks_for_clarification(app):
+    at=app.run()
+    area=next(t for t in at.text_area if t.key and t.key.startswith('request_'))
+    area.set_value('Use my favourite outfit.').run()
+    next(b for b in at.button if b.label=='Create my outfits').click().run()
+    assert not at.exception
+    q,m,r=at.session_state['result']
+    assert r['clarification'] and r['plan'] is None
+    assert 'Ambiguous reference' in html_text(at)+' '.join(m.value for m in at.markdown)
+
+
+def test_feedback_needs_confirmation_before_hard_exclusion(app):
+    at=app.run()
+    shoes=at.session_state['week'][1]['outfits'][0]['shoes']
+    date=TODAY.isoformat()
+    at.radio(key='fbv_week_'+date).set_value('reject')
+    at.text_input(key='fbt_week_'+date).set_value("I don't like these shoes, never again.")
+    next(b for b in at.button if b.label=='Send feedback').click().run()
+    assert not at.exception
+    prefs=json.loads((app.data_dir/'preferences.json').read_text(encoding='utf8'))
+    assert prefs['pending_exclusions']==[shoes] and prefs['hard_exclusions']==[]
+    assert prefs['weights']['item:'+shoes]<0                       # soft penalty applied immediately
+    at.button(key='confirm_'+shoes).click().run()
+    assert not at.exception
+    prefs=json.loads((app.data_dir/'preferences.json').read_text(encoding='utf8'))
+    assert prefs['hard_exclusions']==[shoes]
+    plan=at.session_state['week'][1]
+    assert plan['status']=='success' and all(o['shoes']!=shoes for o in plan['outfits'])
+
+
+def test_baseline_planner_still_available(app):
+    at=app.run()
+    at.radio(key='planner').set_value('backtracking').run()
+    assert not at.exception
+    assert at.session_state['week'][1]['status']=='success' and 'solver' not in at.session_state['week'][1]
+    at.radio(key='planner').set_value('cpsat').run()
+    assert at.session_state['week'][1]['solver']['status'] in ('OPTIMAL','FEASIBLE')
