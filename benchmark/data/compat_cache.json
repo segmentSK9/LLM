@@ -2174,6 +2174,46 @@
 "pos": 1,
 "r": 2
 },
+"v1|qwen2.5:7b|bottom|emerald carpenter pants|emerald|casual|streetwear||jacket|emerald varsity jacket|emerald|casual|retro": {
+"k": 2,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|bottom|emerald carpenter pants|emerald|casual|streetwear||jacket|mustard corduroy jacket|mustard|casual|vintage": {
+"k": 2,
+"pos": 1,
+"r": 3
+},
+"v1|qwen2.5:7b|bottom|emerald carpenter pants|emerald|casual|streetwear||shoes|lime chunky sneakers|lime|casual|streetwear": {
+"k": 1,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|bottom|emerald carpenter pants|emerald|casual|streetwear||top|rust corduroy shirt|rust|casual|vintage": {
+"k": 1,
+"pos": 0,
+"r": 3
+},
+"v1|qwen2.5:7b|bottom|emerald silk midi skirt|emerald|formal|minimal||shoes|emerald velvet loafers|emerald|formal|classic": {
+"k": 2,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|bottom|emerald silk midi skirt|emerald|formal|minimal||shoes|plum suede loafers|plum|formal|classic": {
+"k": 2,
+"pos": 1,
+"r": 3
+},
+"v1|qwen2.5:7b|bottom|emerald silk midi skirt|emerald|formal|minimal||top|coral poplin shirt|coral|formal|classic": {
+"k": 2,
+"pos": 1,
+"r": 2
+},
+"v1|qwen2.5:7b|bottom|emerald silk midi skirt|emerald|formal|minimal||top|mint oxford shirt|mint|formal|classic": {
+"k": 2,
+"pos": 0,
+"r": 4
+},
 "v1|qwen2.5:7b|bottom|grey chinos|grey|casual|classic||jacket|beige bomber jacket|beige|casual|sporty": {
 "k": 5,
 "pos": 1,
@@ -2944,6 +2984,36 @@
 "pos": 2,
 "r": 2
 },
+"v1|qwen2.5:7b|bottom|lilac wide-leg trousers|lilac|formal|minimal||jacket|rust suede jacket|rust|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 3
+},
+"v1|qwen2.5:7b|bottom|lilac wide-leg trousers|lilac|formal|minimal||shoes|rust leather brogues|rust|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 3
+},
+"v1|qwen2.5:7b|bottom|mustard corduroy trousers|mustard|casual|vintage||jacket|teal quilted liner jacket|teal|casual|vintage": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|bottom|mustard corduroy trousers|mustard|casual|vintage||top|lavender boxy sweatshirt|lavender|casual|streetwear": {
+"k": 1,
+"pos": 0,
+"r": 3
+},
+"v1|qwen2.5:7b|bottom|mustard pleated trousers|mustard|formal|classic||shoes|rust leather brogues|rust|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|bottom|mustard pleated trousers|mustard|formal|classic||top|teal satin blouse|teal|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
 "v1|qwen2.5:7b|bottom|navy denim skirt|navy|casual|minimal||jacket|beige bomber jacket|beige|casual|sporty": {
 "k": 4,
 "pos": 3,
@@ -3653,6 +3723,116 @@
 "k": 8,
 "pos": 3,
 "r": 1
+},
+"v1|qwen2.5:7b|bottom|orange tailored trousers|orange|formal|classic||jacket|plum velvet blazer|plum|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|bottom|orange tailored trousers|orange|formal|classic||top|coral poplin shirt|coral|formal|classic": {
+"k": 2,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|bottom|orange tailored trousers|orange|formal|classic||top|teal satin blouse|teal|formal|classic": {
+"k": 2,
+"pos": 1,
+"r": 2
+},
+"v1|qwen2.5:7b|bottom|orange track pants|orange|casual|sporty||shoes|pink platform sneakers|pink|casual|streetwear": {
+"k": 2,
+"pos": 0,
+"r": 2
+},
+"v1|qwen2.5:7b|bottom|orange track pants|orange|casual|sporty||shoes|purple high-top sneakers|purple|casual|streetwear": {
+"k": 2,
+"pos": 1,
+"r": 3
+},
+"v1|qwen2.5:7b|bottom|plum tailored trousers|plum|formal|classic||shoes|mustard derby shoes|mustard|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 2
+},
+"v1|qwen2.5:7b|bottom|plum tailored trousers|plum|formal|classic||top|plum fine-knit turtleneck|plum|formal|minimal": {
+"k": 3,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|bottom|plum tailored trousers|plum|formal|classic||top|rust silk shirt|rust|formal|minimal": {
+"k": 3,
+"pos": 2,
+"r": 4
+},
+"v1|qwen2.5:7b|bottom|plum tailored trousers|plum|formal|classic||top|teal satin blouse|teal|formal|classic": {
+"k": 3,
+"pos": 1,
+"r": 3
+},
+"v1|qwen2.5:7b|bottom|purple wide-leg trousers|purple|casual|streetwear||jacket|coral kimono jacket|coral|casual|bohemian": {
+"k": 3,
+"pos": 0,
+"r": 3
+},
+"v1|qwen2.5:7b|bottom|purple wide-leg trousers|purple|casual|streetwear||jacket|lilac cropped puffer|lilac|casual|streetwear": {
+"k": 3,
+"pos": 2,
+"r": 5
+},
+"v1|qwen2.5:7b|bottom|purple wide-leg trousers|purple|casual|streetwear||jacket|orange windbreaker|orange|casual|sporty": {
+"k": 3,
+"pos": 1,
+"r": 4
+},
+"v1|qwen2.5:7b|bottom|purple wide-leg trousers|purple|casual|streetwear||shoes|teal retro trainers|teal|casual|retro": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|bottom|rust pencil skirt|rust|formal|classic||shoes|coral leather loafers|coral|formal|minimal": {
+"k": 2,
+"pos": 1,
+"r": 2
+},
+"v1|qwen2.5:7b|bottom|rust pencil skirt|rust|formal|classic||shoes|teal leather oxford shoes|teal|formal|classic": {
+"k": 2,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|bottom|rust pencil skirt|rust|formal|classic||top|rust silk shirt|rust|formal|minimal": {
+"k": 1,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|bottom|rust tiered maxi skirt|rust|casual|bohemian||jacket|mustard corduroy jacket|mustard|casual|vintage": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|bottom|rust tiered maxi skirt|rust|casual|bohemian||shoes|rust leather work boots|rust|casual|vintage": {
+"k": 1,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|bottom|rust tiered maxi skirt|rust|casual|bohemian||top|rust corduroy shirt|rust|casual|vintage": {
+"k": 1,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|bottom|silver metallic mini skirt|silver|casual|avant-garde||jacket|lavender satin bomber|lavender|casual|streetwear": {
+"k": 2,
+"pos": 1,
+"r": 4
+},
+"v1|qwen2.5:7b|bottom|silver metallic mini skirt|silver|casual|avant-garde||jacket|orange windbreaker|orange|casual|sporty": {
+"k": 2,
+"pos": 0,
+"r": 2
+},
+"v1|qwen2.5:7b|bottom|teal wool trousers|teal|formal|classic||jacket|mustard wool blazer|mustard|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 4
 },
 "v1|qwen2.5:7b|jacket|beige blazer|beige|formal|classic||bottom|beige pleated trousers|beige|formal|minimal": {
 "k": 6,
@@ -5009,6 +5189,36 @@
 "pos": 4,
 "r": 2
 },
+"v1|qwen2.5:7b|jacket|coral kimono jacket|coral|casual|bohemian||bottom|purple wide-leg trousers|purple|casual|streetwear": {
+"k": 1,
+"pos": 0,
+"r": 2
+},
+"v1|qwen2.5:7b|jacket|coral kimono jacket|coral|casual|bohemian||top|coral graphic tee|coral|casual|streetwear": {
+"k": 2,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|jacket|coral kimono jacket|coral|casual|bohemian||top|rust corduroy shirt|rust|casual|vintage": {
+"k": 2,
+"pos": 1,
+"r": 4
+},
+"v1|qwen2.5:7b|jacket|emerald tailored blazer|emerald|formal|classic||top|teal satin blouse|teal|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|jacket|emerald varsity jacket|emerald|casual|retro||bottom|emerald carpenter pants|emerald|casual|streetwear": {
+"k": 1,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|jacket|emerald varsity jacket|emerald|casual|retro||top|coral graphic tee|coral|casual|streetwear": {
+"k": 1,
+"pos": 0,
+"r": 3
+},
 "v1|qwen2.5:7b|jacket|green blazer|green|formal|classic||bottom|beige pencil skirt|beige|formal|minimal": {
 "k": 6,
 "pos": 0,
@@ -6029,6 +6239,46 @@
 "pos": 1,
 "r": 2
 },
+"v1|qwen2.5:7b|jacket|lavender satin bomber|lavender|casual|streetwear||bottom|silver metallic mini skirt|silver|casual|avant-garde": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|jacket|lavender satin bomber|lavender|casual|streetwear||top|teal oversized hoodie|teal|casual|streetwear": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|jacket|lilac cropped puffer|lilac|casual|streetwear||bottom|purple wide-leg trousers|purple|casual|streetwear": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|jacket|lilac cropped puffer|lilac|casual|streetwear||top|turquoise hawaiian shirt|turquoise|casual|bohemian": {
+"k": 1,
+"pos": 0,
+"r": 3
+},
+"v1|qwen2.5:7b|jacket|mustard corduroy jacket|mustard|casual|vintage||bottom|emerald carpenter pants|emerald|casual|streetwear": {
+"k": 2,
+"pos": 1,
+"r": 4
+},
+"v1|qwen2.5:7b|jacket|mustard corduroy jacket|mustard|casual|vintage||bottom|rust tiered maxi skirt|rust|casual|bohemian": {
+"k": 2,
+"pos": 0,
+"r": 3
+},
+"v1|qwen2.5:7b|jacket|mustard corduroy jacket|mustard|casual|vintage||top|lavender boxy sweatshirt|lavender|casual|streetwear": {
+"k": 1,
+"pos": 0,
+"r": 2
+},
+"v1|qwen2.5:7b|jacket|mustard wool blazer|mustard|formal|classic||bottom|teal wool trousers|teal|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
 "v1|qwen2.5:7b|jacket|navy overcoat|navy|formal|minimal||bottom|brown suit trousers|brown|formal|classic": {
 "k": 3,
 "pos": 1,
@@ -6268,6 +6518,56 @@
 "k": 7,
 "pos": 5,
 "r": 5
+},
+"v1|qwen2.5:7b|jacket|orange tailored blazer|orange|formal|classic||top|mustard silk blouse|mustard|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|jacket|orange windbreaker|orange|casual|sporty||bottom|purple wide-leg trousers|purple|casual|streetwear": {
+"k": 2,
+"pos": 1,
+"r": 3
+},
+"v1|qwen2.5:7b|jacket|orange windbreaker|orange|casual|sporty||bottom|silver metallic mini skirt|silver|casual|avant-garde": {
+"k": 2,
+"pos": 0,
+"r": 2
+},
+"v1|qwen2.5:7b|jacket|plum velvet blazer|plum|formal|classic||bottom|orange tailored trousers|orange|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 2
+},
+"v1|qwen2.5:7b|jacket|plum velvet blazer|plum|formal|classic||top|plum fine-knit turtleneck|plum|formal|minimal": {
+"k": 1,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|jacket|rust suede jacket|rust|formal|classic||bottom|lilac wide-leg trousers|lilac|formal|minimal": {
+"k": 1,
+"pos": 0,
+"r": 3
+},
+"v1|qwen2.5:7b|jacket|rust suede jacket|rust|formal|classic||top|rust silk shirt|rust|formal|minimal": {
+"k": 1,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|jacket|teal quilted liner jacket|teal|casual|vintage||bottom|mustard corduroy trousers|mustard|casual|vintage": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|jacket|teal quilted liner jacket|teal|casual|vintage||top|teal oversized hoodie|teal|casual|streetwear": {
+"k": 1,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|jacket|teal tuxedo jacket|teal|formal|classic||top|coral poplin shirt|coral|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 2
 },
 "v1|qwen2.5:7b|shoes|black chelsea boots|black|formal|minimal||bottom|beige pencil skirt|beige|formal|minimal": {
 "k": 6,
@@ -7294,6 +7594,31 @@
 "pos": 5,
 "r": 1
 },
+"v1|qwen2.5:7b|shoes|coral leather loafers|coral|formal|minimal||bottom|rust pencil skirt|rust|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|shoes|coral leather loafers|coral|formal|minimal||top|coral poplin shirt|coral|formal|classic": {
+"k": 3,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|shoes|coral leather loafers|coral|formal|minimal||top|lavender silk shirt|lavender|formal|minimal": {
+"k": 3,
+"pos": 1,
+"r": 2
+},
+"v1|qwen2.5:7b|shoes|coral leather loafers|coral|formal|minimal||top|mustard silk blouse|mustard|formal|classic": {
+"k": 3,
+"pos": 2,
+"r": 4
+},
+"v1|qwen2.5:7b|shoes|emerald velvet loafers|emerald|formal|classic||bottom|emerald silk midi skirt|emerald|formal|minimal": {
+"k": 1,
+"pos": 0,
+"r": 5
+},
 "v1|qwen2.5:7b|shoes|grey canvas trainers|grey|casual|minimal||bottom|blue cargo trousers|blue|casual|sporty": {
 "k": 5,
 "pos": 3,
@@ -7789,6 +8114,21 @@
 "pos": 1,
 "r": 5
 },
+"v1|qwen2.5:7b|shoes|lime chunky sneakers|lime|casual|streetwear||bottom|emerald carpenter pants|emerald|casual|streetwear": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|shoes|mustard derby shoes|mustard|formal|classic||bottom|plum tailored trousers|plum|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|shoes|mustard derby shoes|mustard|formal|classic||top|plum fine-knit turtleneck|plum|formal|minimal": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
 "v1|qwen2.5:7b|shoes|navy canvas trainers|navy|casual|minimal||bottom|black cargo trousers|black|casual|sporty": {
 "k": 5,
 "pos": 1,
@@ -8033,6 +8373,86 @@
 "k": 7,
 "pos": 1,
 "r": 2
+},
+"v1|qwen2.5:7b|shoes|pink platform sneakers|pink|casual|streetwear||bottom|orange track pants|orange|casual|sporty": {
+"k": 1,
+"pos": 0,
+"r": 2
+},
+"v1|qwen2.5:7b|shoes|pink platform sneakers|pink|casual|streetwear||top|coral graphic tee|coral|casual|streetwear": {
+"k": 2,
+"pos": 1,
+"r": 4
+},
+"v1|qwen2.5:7b|shoes|pink platform sneakers|pink|casual|streetwear||top|turquoise hawaiian shirt|turquoise|casual|bohemian": {
+"k": 2,
+"pos": 0,
+"r": 3
+},
+"v1|qwen2.5:7b|shoes|plum suede loafers|plum|formal|classic||bottom|emerald silk midi skirt|emerald|formal|minimal": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|shoes|plum suede loafers|plum|formal|classic||top|mint oxford shirt|mint|formal|classic": {
+"k": 2,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|shoes|plum suede loafers|plum|formal|classic||top|plum fine-knit turtleneck|plum|formal|minimal": {
+"k": 2,
+"pos": 1,
+"r": 5
+},
+"v1|qwen2.5:7b|shoes|purple high-top sneakers|purple|casual|streetwear||bottom|orange track pants|orange|casual|sporty": {
+"k": 1,
+"pos": 0,
+"r": 2
+},
+"v1|qwen2.5:7b|shoes|purple high-top sneakers|purple|casual|streetwear||top|teal oversized hoodie|teal|casual|streetwear": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|shoes|rust leather brogues|rust|formal|classic||bottom|lilac wide-leg trousers|lilac|formal|minimal": {
+"k": 2,
+"pos": 1,
+"r": 3
+},
+"v1|qwen2.5:7b|shoes|rust leather brogues|rust|formal|classic||bottom|mustard pleated trousers|mustard|formal|classic": {
+"k": 2,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|shoes|rust leather brogues|rust|formal|classic||top|rust silk shirt|rust|formal|minimal": {
+"k": 1,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|shoes|rust leather work boots|rust|casual|vintage||bottom|rust tiered maxi skirt|rust|casual|bohemian": {
+"k": 1,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|shoes|teal leather oxford shoes|teal|formal|classic||bottom|rust pencil skirt|rust|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 2
+},
+"v1|qwen2.5:7b|shoes|teal retro trainers|teal|casual|retro||bottom|purple wide-leg trousers|purple|casual|streetwear": {
+"k": 1,
+"pos": 0,
+"r": 2
+},
+"v1|qwen2.5:7b|shoes|teal retro trainers|teal|casual|retro||top|teal oversized hoodie|teal|casual|streetwear": {
+"k": 2,
+"pos": 1,
+"r": 5
+},
+"v1|qwen2.5:7b|shoes|teal retro trainers|teal|casual|retro||top|turquoise hawaiian shirt|turquoise|casual|bohemian": {
+"k": 2,
+"pos": 0,
+"r": 4
 },
 "v1|qwen2.5:7b|shoes|white canvas trainers|white|casual|minimal||bottom|grey chinos|grey|casual|classic": {
 "k": 5,
@@ -9744,6 +10164,41 @@
 "pos": 5,
 "r": 2
 },
+"v1|qwen2.5:7b|top|coral graphic tee|coral|casual|streetwear||jacket|coral kimono jacket|coral|casual|bohemian": {
+"k": 2,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|top|coral graphic tee|coral|casual|streetwear||jacket|emerald varsity jacket|emerald|casual|retro": {
+"k": 2,
+"pos": 1,
+"r": 3
+},
+"v1|qwen2.5:7b|top|coral graphic tee|coral|casual|streetwear||shoes|pink platform sneakers|pink|casual|streetwear": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|top|coral poplin shirt|coral|formal|classic||bottom|emerald silk midi skirt|emerald|formal|minimal": {
+"k": 2,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|top|coral poplin shirt|coral|formal|classic||bottom|orange tailored trousers|orange|formal|classic": {
+"k": 2,
+"pos": 1,
+"r": 4
+},
+"v1|qwen2.5:7b|top|coral poplin shirt|coral|formal|classic||jacket|teal tuxedo jacket|teal|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|top|coral poplin shirt|coral|formal|classic||shoes|coral leather loafers|coral|formal|minimal": {
+"k": 1,
+"pos": 0,
+"r": 5
+},
 "v1|qwen2.5:7b|top|cream linen shirt|cream|casual|minimal||bottom|beige jeans|beige|casual|classic": {
 "k": 6,
 "pos": 4,
@@ -10837,6 +11292,41 @@
 "v1|qwen2.5:7b|top|grey t-shirt|grey|casual|sporty||shoes|white running shoes|white|casual|sporty": {
 "k": 3,
 "pos": 1,
+"r": 4
+},
+"v1|qwen2.5:7b|top|lavender boxy sweatshirt|lavender|casual|streetwear||bottom|mustard corduroy trousers|mustard|casual|vintage": {
+"k": 1,
+"pos": 0,
+"r": 3
+},
+"v1|qwen2.5:7b|top|lavender boxy sweatshirt|lavender|casual|streetwear||jacket|mustard corduroy jacket|mustard|casual|vintage": {
+"k": 1,
+"pos": 0,
+"r": 3
+},
+"v1|qwen2.5:7b|top|lavender silk shirt|lavender|formal|minimal||shoes|coral leather loafers|coral|formal|minimal": {
+"k": 1,
+"pos": 0,
+"r": 2
+},
+"v1|qwen2.5:7b|top|mint oxford shirt|mint|formal|classic||bottom|emerald silk midi skirt|emerald|formal|minimal": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|top|mint oxford shirt|mint|formal|classic||shoes|plum suede loafers|plum|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|top|mustard silk blouse|mustard|formal|classic||jacket|orange tailored blazer|orange|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|top|mustard silk blouse|mustard|formal|classic||shoes|coral leather loafers|coral|formal|minimal": {
+"k": 1,
+"pos": 0,
 "r": 4
 },
 "v1|qwen2.5:7b|top|navy oxford shirt|navy|formal|classic||bottom|beige pleated trousers|beige|formal|minimal": {
@@ -12024,6 +12514,26 @@
 "pos": 4,
 "r": 5
 },
+"v1|qwen2.5:7b|top|plum fine-knit turtleneck|plum|formal|minimal||bottom|plum tailored trousers|plum|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|top|plum fine-knit turtleneck|plum|formal|minimal||jacket|plum velvet blazer|plum|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|top|plum fine-knit turtleneck|plum|formal|minimal||shoes|mustard derby shoes|mustard|formal|classic": {
+"k": 2,
+"pos": 1,
+"r": 2
+},
+"v1|qwen2.5:7b|top|plum fine-knit turtleneck|plum|formal|minimal||shoes|plum suede loafers|plum|formal|classic": {
+"k": 2,
+"pos": 0,
+"r": 5
+},
 "v1|qwen2.5:7b|top|red merino sweater|red|formal|minimal||bottom|blue wool trousers|blue|formal|classic": {
 "k": 3,
 "pos": 0,
@@ -12312,6 +12822,96 @@
 "v1|qwen2.5:7b|top|red turtleneck|red|formal|minimal||shoes|white chelsea boots|white|formal|minimal": {
 "k": 4,
 "pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|top|rust corduroy shirt|rust|casual|vintage||bottom|emerald carpenter pants|emerald|casual|streetwear": {
+"k": 2,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|top|rust corduroy shirt|rust|casual|vintage||bottom|rust tiered maxi skirt|rust|casual|bohemian": {
+"k": 2,
+"pos": 1,
+"r": 5
+},
+"v1|qwen2.5:7b|top|rust corduroy shirt|rust|casual|vintage||jacket|coral kimono jacket|coral|casual|bohemian": {
+"k": 1,
+"pos": 0,
+"r": 4
+},
+"v1|qwen2.5:7b|top|rust silk shirt|rust|formal|minimal||bottom|plum tailored trousers|plum|formal|classic": {
+"k": 2,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|top|rust silk shirt|rust|formal|minimal||bottom|rust pencil skirt|rust|formal|classic": {
+"k": 2,
+"pos": 1,
+"r": 4
+},
+"v1|qwen2.5:7b|top|rust silk shirt|rust|formal|minimal||jacket|rust suede jacket|rust|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|top|rust silk shirt|rust|formal|minimal||shoes|rust leather brogues|rust|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|top|teal oversized hoodie|teal|casual|streetwear||jacket|lavender satin bomber|lavender|casual|streetwear": {
+"k": 2,
+"pos": 0,
+"r": 3
+},
+"v1|qwen2.5:7b|top|teal oversized hoodie|teal|casual|streetwear||jacket|teal quilted liner jacket|teal|casual|vintage": {
+"k": 2,
+"pos": 1,
+"r": 5
+},
+"v1|qwen2.5:7b|top|teal oversized hoodie|teal|casual|streetwear||shoes|purple high-top sneakers|purple|casual|streetwear": {
+"k": 2,
+"pos": 1,
+"r": 3
+},
+"v1|qwen2.5:7b|top|teal oversized hoodie|teal|casual|streetwear||shoes|teal retro trainers|teal|casual|retro": {
+"k": 2,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|top|teal satin blouse|teal|formal|classic||bottom|mustard pleated trousers|mustard|formal|classic": {
+"k": 3,
+"pos": 0,
+"r": 2
+},
+"v1|qwen2.5:7b|top|teal satin blouse|teal|formal|classic||bottom|orange tailored trousers|orange|formal|classic": {
+"k": 3,
+"pos": 1,
+"r": 2
+},
+"v1|qwen2.5:7b|top|teal satin blouse|teal|formal|classic||bottom|plum tailored trousers|plum|formal|classic": {
+"k": 3,
+"pos": 2,
+"r": 4
+},
+"v1|qwen2.5:7b|top|teal satin blouse|teal|formal|classic||jacket|emerald tailored blazer|emerald|formal|classic": {
+"k": 1,
+"pos": 0,
+"r": 5
+},
+"v1|qwen2.5:7b|top|turquoise hawaiian shirt|turquoise|casual|bohemian||jacket|lilac cropped puffer|lilac|casual|streetwear": {
+"k": 1,
+"pos": 0,
+"r": 3
+},
+"v1|qwen2.5:7b|top|turquoise hawaiian shirt|turquoise|casual|bohemian||shoes|pink platform sneakers|pink|casual|streetwear": {
+"k": 2,
+"pos": 0,
+"r": 2
+},
+"v1|qwen2.5:7b|top|turquoise hawaiian shirt|turquoise|casual|bohemian||shoes|teal retro trainers|teal|casual|retro": {
+"k": 2,
+"pos": 1,
 "r": 4
 },
 "v1|qwen2.5:7b|top|white dress shirt|white|formal|classic||bottom|blue wool trousers|blue|formal|classic": {
