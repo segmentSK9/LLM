@@ -41,10 +41,13 @@ def fmt(t): return 'n/a' if t is None else f'{t[0]:.2f} [{t[1]:.2f}, {t[2]:.2f}]
 def main():
     files = sorted(RATERS.glob('*.csv'))
     if not files: raise SystemExit(f'No rater file in {RATERS}')
-    data = {f.stem: read(f) for f in files}
+    data = {}
+    for f in files:  # maria.csv + maria__nouvelles.csv are the same rater: their pairs are combined
+        data.setdefault(f.stem.split('__')[0], {}).update(read(f))
     ids = sorted(set.intersection(*[set(d) for d in data.values()]))
     if len(ids) < 10: raise SystemExit(f'Only {len(ids)} pairs rated by everybody')
-    meta = next(iter(data.values()))
+    meta = {}
+    for d in data.values(): meta.update(d)
     mean = [statistics.fmean(float(d[i]['human_rating']) for d in data.values()) for i in ids]
     md = ['# Human ratings vs LLM scores', '', f'Raters: {", ".join(data)} ; pairs rated by all: {len(ids)}.', '']
     if len(data) > 1:
@@ -57,7 +60,8 @@ def main():
         md.append('')
     md += ['| Compared with the mean human rating | rho [95% CI] |', '|---|---|']
     for key, label in (('llm_score', '7B LLM compatibility score'), ('rule_score', 'colour-harmony rules')):
-        md.append(f'| {label} | {fmt(rho_ci([float(meta[i][key]) for i in ids], mean))} |')
+        ok = [k for k, i in enumerate(ids) if meta[i].get(key, '').strip()]  # pairs without an LLM score are skipped
+        md.append(f'| {label} (n={len(ok)}) | {fmt(rho_ci([float(meta[ids[k]][key]) for k in ok], [mean[k] for k in ok]))} |')
     ref = RES / 'reference_ratings.csv'
     if ref.exists():
         judge = {r['pair_id']: r['judge_rating'] for r in csv.DictReader(ref.open(encoding='utf8')) if r.get('judge_rating', '').strip()}
