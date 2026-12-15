@@ -12,7 +12,8 @@ def _has(pattern, text):
     return re.search(pattern, text, re.I) is not None
 
 FAVOURITE=r"\b(favou?rite|usual|same (outfit )?as (last|before|yesterday)|pr[ée]f[ée]r[ée]e?s?|habituel(le)?s?|comme d'habitude)\b"
-WEATHER_GEAR=r"\b(rain\w*|waterproof|umbrella|snow\w*|pluie|pluvieu\w*|imperm[ée]able|parapluie|neige\w*)\b"
+WEATHER_GEAR=r"\b(umbrella|snow\w*|parapluie|neige\w*)\b"  # rain is supported since schema v2 (waterproof jacket); snow and umbrellas are not
+RAIN=r"\b(rain\w*|showers?|wet|waterproof|pluie|pluvieu\w*|pleu\w*|averses?|imperm[ée]able)\b"
 AESTHETIC=r"\b(match(ing|es)?|colou?r[- ]coordinated|stylish|trendy|assortie?s?|styl[ée]e?s?|[àa] la mode)\b"
 LONG=r"\b(month|mois|fortnight|quinzaine|two weeks|deux semaines|year|ann[ée]e)\b"
 NUMBER_WORDS={'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,'ten':10,'eleven':11,'twelve':12,'fourteen':14,'thirty':30,
@@ -41,7 +42,7 @@ def precheck(text, max_days=7):
     if _has(FAVOURITE, t):
         return "Ambiguous reference: REWEAR does not know which outfit you mean (it has no 'favourite' or 'usual' outfit). Name the garments or describe the days, the occasion and the temperature."
     if _has(WEATHER_GEAR, t):
-        return 'Unsupported constraint: garments only have a warmth level and a dress code, so rain or snow protection cannot be guaranteed. Remove that requirement or state the temperature instead.'
+        return 'Unsupported constraint: garments have a warmth level, a dress code and a waterproof flag for rain, but snow protection or an umbrella cannot be guaranteed. Remove that requirement or state the temperature instead.'
     if _has(AESTHETIC, t):
         return 'Unsupported constraint: REWEAR does not score colours or style, so it cannot guarantee matching or stylish outfits. You can exclude specific garments instead.'
     n=_count(t)
@@ -73,6 +74,19 @@ def grounding_warnings(text, request, sources, wardrobe):
             warnings.append(f"{x.get('name',i)} ({i}) is left out, but your request does not seem to exclude it.")
     if not request['avoid_same_bottom_consecutive_days'] and not _has(r'\b(repeat\w*|same|again|r[ée]p[ée]t\w*|m[êe]me|encore)\b', text):
         warnings.append('Repeated trousers on consecutive days are allowed, but your request does not ask for that.')
+    rainy=[d['day'] for d in request['days'] if d.get('rain')]
+    if rainy and not _has(RAIN, text):
+        warnings.append(f"{', '.join(rainy)} set to rainy, but your request does not mention rain.")
+    for c in request.get('forbidden_colours',[]):
+        if not re.search(r'\b'+re.escape(c.lower()),low) and not _has(r'\b(colou?r|couleur)',text):
+            warnings.append(f"{c} garments are left out, but your request does not name that colour.")
+    for q in request.get('required_items',[]):
+        x=items.get(q['item_id'],{})
+        words=[w for w in re.findall(r'\w+',(x.get('name','')+' '+x.get('category','')).lower()) if len(w)>2]
+        if not any(w in low for w in words):
+            warnings.append(f"{x.get('name',q['item_id'])} is required, but your request does not seem to mention it.")
+    if request.get('include_least_worn') and not _has(r'\b(least|rarely|less|seldom|moins|rarement)\b',text):
+        warnings.append('Least-worn garments are required, but your request does not ask for them.')
     if not (_has(DAYS, text) or _count(text)) and len(request['days'])!=3:
         warnings.append(f"{len(request['days'])} days planned, but your request names no days or number (default is 3).")
     return warnings

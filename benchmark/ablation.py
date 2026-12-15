@@ -8,12 +8,12 @@ with the same metrics and the same compatibility matrix, and writes benchmark/re
 import json, sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from benchmark.run import load, COMPAT_CACHE
+from benchmark.run import load, COMPAT_CACHE, V1
 from benchmark.metrics import evaluate_result
 from benchmark.evaluate import summarize, table
 from compatibility import CompatibilityMatrix
 
-HERE=Path(__file__).parent/'results'
+HERE=Path(__file__).parent/'v1'/'results'  # v1 benchmark (archived)
 OFF=HERE/'ablation'/'S4_sans_compat_W2-W5.jsonl'; ON=HERE/'raw'/'S4.jsonl'
 
 
@@ -22,7 +22,7 @@ def rows(path, keep):
 
 
 def main():
-    wardrobes,requests=load(); items={r['id']:r for r in requests}
+    wardrobes,requests=load(V1); items={r['id']:r for r in requests}
     held={i for i,r in items.items() if r['wardrobe_id']!='W1'}
     off,on=rows(OFF,held),rows(ON,held); ids=sorted(set(off)&set(on))
     if not ids: raise SystemExit('No request run in both conditions yet.')

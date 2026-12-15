@@ -43,6 +43,15 @@ def extract_rules(text, outfit_items, wardrobe):
     """Preference updates from a feedback sentence: list of (feature, delta), plus garment IDs the user may want excluded for good."""
     t=(text or '').lower().strip(); ops=[]; permanent=[]
     if not t: return ops,permanent
+    # Each clause carries its own sentiment: in "Too bright for me, I prefer neutral colours" the negative "too" belongs
+    # to "bright", not to "neutral" (found by the persona experiment: the whole sentence used to penalise neutrals).
+    clauses=[c for c in re.split(r"[.,;!?]+|\bbut\b|\bmais\b",t) if c.strip()]
+    if len(clauses)>1:
+        for c in clauses:
+            o,pm=extract_rules(c,outfit_items,wardrobe); ops+=o; permanent+=[i for i in pm if i not in permanent]
+        if _has(PERMANENT,t):  # "I don't like these shoes, never again": permanence applies to the garments rejected in the sentence
+            permanent+=[f[5:] for f,d in ops if f.startswith('item:') and d<0 and f[5:] not in permanent]
+        return ops,permanent
     negative=_has(NEGATIVE,t) and not _has(r"\b(i like|i love|j'aime bien|j'adore)\b",t)
     sign=-1 if negative else 1 if _has(POSITIVE,t) else -1  # feedback without clear sentiment is a complaint
     if _has(r'\bneutr',t):

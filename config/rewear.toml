@@ -1,0 +1,62 @@
+# REWEAR experiment and solver configuration. Code reads it through config.py; nothing here is a result.
+# LLM endpoint and API key stay in .env (LLM_BASE_URL, LLM_MODEL, LLM_API_KEY), because they are secrets or machine-specific.
+
+[solver]
+time_limit = 10.0        # seconds per CP-SAT solve
+workers = 8              # CP-SAT search workers
+seed = 0                 # CP-SAT random seed (fixed for reproducibility)
+deterministic = false    # true: interleaved search + deterministic time limit (bit-for-bit reproducible, slower)
+diagnosis_time_limit = 5.0
+
+[solver.weights]         # soft objective terms (see cpsat_planner.py)
+compatibility = 1.0
+repetition = 0.6
+outfit_repeat = 2.0
+utilization = 0.3
+history = 0.2
+jacket = 0.3
+preference = 1.0
+
+[benchmark]
+seed = 20261204          # generator seed: same seed -> byte-identical benchmark
+bootstrap_resamples = 2000
+bootstrap_seed = 0
+
+[compatibility]
+chunk = 8                # candidates rated per LLM call
+seed = 0                 # shuffling of candidate lists
+
+# Models compared in the experiments. `name` is what the OpenAI-compatible / Ollama server expects.
+# `base_url` and `api_key_env` are optional: by default the .env endpoint is used.
+[[models]]
+label = "qwen2.5-7b"
+name = "qwen2.5:7b"
+family = "open-weight"
+
+[[models]]
+label = "qwen2.5-1.5b"
+name = "qwen2.5:1.5b"
+family = "open-weight"
+
+[[models]]
+label = "qwen2.5-3b"
+name = "qwen2.5:3b"
+family = "open-weight"
+
+[[models]]
+label = "qwen2.5-14b"
+name = "qwen2.5:14b"
+family = "open-weight"
+
+[[models]]
+label = "llama3.1-8b"
+name = "llama3.1:8b"
+family = "open-weight"
+
+# API model (same prompts). Uncomment and set the key in .env to run S1/S2/S4 with it:
+# [[models]]
+# label = "api-model"
+# name = "<model name>"
+# family = "api"
+# base_url = "https://<openai-compatible endpoint>/v1"
+# api_key_env = "API_LLM_KEY"

@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from benchmark.metrics import spearman
 
-RES = Path(__file__).parent / 'results'
+RES = Path(__file__).parent / 'v1' / 'results'  # v1 pair study (archived)
 JUDGE = 'claude-opus-5-5'
 RATINGS = [4,4,5,4,3,3,4,2,5,3, 4,4,2,5,3,3,4,3,3,5, 4,4,4,5,5,4,3,4,3,4,
            2,4,3,3,4,3,3,4,4,5, 2,3,4,3,3,3,5,4,4,4, 4,4,3,3,3,5,5,5,5,3]

@@ -42,10 +42,29 @@ def record(prompt_tokens, completion_tokens, seconds):
 
 
 def settings():
+    """Endpoint, model and key: .env values, overridden inside a use_model() block."""
     from dotenv import load_dotenv
     load_dotenv()
-    return dict(base=os.getenv('LLM_BASE_URL','http://localhost:11434/v1').rstrip('/'),model=os.getenv('LLM_MODEL','qwen2.5:7b'),
-                key=os.getenv('LLM_API_KEY','ollama'),timeout=int(os.getenv('LLM_TIMEOUT','600')),keep_alive=os.getenv('LLM_KEEP_ALIVE','1h'))
+    cfg=dict(base=os.getenv('LLM_BASE_URL','http://localhost:11434/v1').rstrip('/'),model=os.getenv('LLM_MODEL','qwen2.5:7b'),
+             key=os.getenv('LLM_API_KEY','ollama'),timeout=int(os.getenv('LLM_TIMEOUT','600')),keep_alive=os.getenv('LLM_KEEP_ALIVE','1h'))
+    cfg.update(getattr(_local,'override',None) or {})
+    return cfg
+
+
+@contextmanager
+def use_model(model=None):
+    """Use another model inside the block. `model` is a label or server name from config/rewear.toml ([[models]]),
+    whose optional base_url and api_key_env select another OpenAI-compatible server (e.g. a GPU server or an API).
+    None keeps the .env model."""
+    previous=getattr(_local,'override',None)
+    if model:
+        import config
+        m=config.model(model); o=dict(model=m['name'])
+        if m.get('base_url'): o['base']=m['base_url'].rstrip('/')
+        if m.get('api_key_env'): o['key']=os.getenv(m['api_key_env'],'')
+        _local.override={**(previous or {}),**o}
+    try: yield
+    finally: _local.override=previous
 
 
 def is_local(base):

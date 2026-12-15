@@ -1,5 +1,5 @@
 pair_id,wardrobe_id,garment_a,garment_b,human_rating,llm_score,rule_score
-P001,W2,"white White turtleneck (top, formal, minimal)","grey Grey chelsea boots (shoes, formal, minimal)",,0.75,0.9
+P001,W2,"white White turtleneck (top, formal, minimal)","grey Grey chelsea boots (shoes, formal, minimal)",4,0.75,0.9
 P002,W5,"beige Beige jeans (bottom, casual, classic)","burgundy Burgundy desert boots (shoes, casual, classic)",,0.5,0.85
 P003,W2,"grey Grey chinos (bottom, casual, classic)","white White canvas trainers (shoes, casual, minimal)",,0.625,0.8
 P004,W5,"pink Pink linen shirt (top, casual, minimal)","white White sneakers (shoes, casual, sporty)",,0.25,0.75

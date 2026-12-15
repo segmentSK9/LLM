@@ -1,4 +1,85 @@
-# REWEAR — LLM tool-calling prototype
+# REWEAR — LLMs as constraint compilers for verified multi-day outfit planning
+
+> **Current version: V6 (research implementation of the CC1 proposal).** Sections further down describe earlier versions (V1–V5) and are kept as history.
+> Gap analysis against the proposal: `docs/ANALYSE_ECARTS.md`. Results: `benchmark/results/comparison.md`, figures in `benchmark/results/figures/`, report in `rapport/`.
+
+## Research question and architecture
+Does using the LLM as a **constraint compiler** for a CP-SAT solver, instead of as the planner, give multi-day plans that satisfy more constraints, invent fewer garments and use the wardrobe better, at equal quality?
+
+```
+request ─► precheck (rules) ─► LLM compiler (JSON schema v2) ─► horizon / formal-day rules (Python) ─► forecast warmth
+                                                                                                   │
+  LLM compatibility matrix C (offline, both orders, cached) ─┐                                     ▼
+  learned preferences (refusals → soft penalties) ───────────┴──►  CP-SAT over all D days (cpsat_planner.py)
+                                                                   │ infeasible → minimal unsat core → tested relaxations
+                                                                   │              → LLM explanation (explain.py) → user confirms one
+                                                                   ▼
+                                                independent validator ─► plan + grounding warnings ─► Streamlit app
+```
+
+**Constraint vocabulary (schema v2, `schema.py`)**: per day dress code, minimum warmth, rain (waterproof jacket); excluded garments; forbidden colours; required garments (on a day or anywhere); garments not to repeat; the k least-worn garments; no same trousers on consecutive days; laundry limits and availability. Every hard-constraint group has a CP-SAT assumption literal, so an infeasible request yields a minimal conflicting set and single relaxations that are re-checked by the solver. Nothing is relaxed without the user's explicit confirmation (checkbox + "Replan" in the app).
+
+**Soft objective**: LLM pair compatibility, wear balance (utilisation, history), repetition and repeated-outfit penalties, learned preferences. Weights, time limits and seeds live in `config/rewear.toml` (not in code).
+
+## WARDROBE-PLAN v2 benchmark (`benchmark/`)
+- `generate.py`: 5 synthetic wardrobes (30–50 garments: category, colour, formality, season, warmth, waterproof, style, wear history, laundry state) and 150 requests (20% French), **levels as in the proposal**: 1 day / 1–2 constraints, 3 days / 3–4, 7 days / 5–7. 12 requests are infeasible by construction (3 mechanisms). Byte-identical for a fixed seed.
+- Gold constraints are **typed records checked by programs** (`checks.py`): one checker per constraint type plus implicit checks (days, complete outfits, availability, laundry, dress code, warmth, no repeated trousers).
+- Every request has a **held-out paraphrase** (`text_paraphrase`, same gold constraints, different wording), written after the rule compiler was frozen: it measures language flexibility.
+- The v1 benchmark and its results are archived in `benchmark/v1/`.
+
+| System | What it is |
+|---|---|
+| S0 | gold constraints + backtracking (oracle baseline, no aesthetics) |
+| S1 | LLM-only: the LLM picks the days, then one outfit per day |
+| S2 | LLM compiles, LLM plans day by day, independent validator's violations sent back (2 repair rounds) |
+| S3 | **no LLM**: hand-written rule compiler (`rule_compiler.py`) + CP-SAT + colour-harmony rules |
+| S3o | gold constraints + CP-SAT + colour rules (S3 with a perfect parser) |
+| S4 | REWEAR: LLM compiler + CP-SAT + LLM compatibility matrix |
+
+Metrics (`metrics.py`, `evaluate.py`): correct outcome, strict hard-constraint satisfaction and per-constraint rate (by type), infeasibility detection, invented garments, compile precision/recall/F1/exact match, wardrobe coverage and Gini (per plan, 7-day plans, across plans), repeated outfits, aesthetic proxies, LLM calls, tokens, seconds — with Wilson / bootstrap 95% CIs, broken down by horizon, number of constraints and language.
+
+Other experiments: `personas.py` (preference adaptation with 4 scripted personas, learning vs control), `model_bench.py` (compile accuracy, latency, tokens/s, model memory and VRAM per model), `human/` (blind outfit rating by ≥5 raters, Krippendorff's alpha, quality per system, Spearman with C vs colour rules), `plots.py` (figures).
+
+## Results (V6, measured 15 Dec 2026)
+Qwen2.5-7B (Ollama, Q4_K_M, temperature 0, one run) on a laptop CPU (i5-1135G7, 16 GB, **no NVIDIA GPU**). LLM systems ran on a stratified sample of 21 requests (3 per horizon × number-of-constraints cell); S0/S3/S3o on all 150. Full tables: `benchmark/results/comparison.md`; figures: `benchmark/results/figures/`; report: `rapport/rapport.tex`.
+
+| System (21 requests) | Correct | Invented garments | Compile F1 | 7-day coverage | Repeated outfits | LLM calls | s / request |
+|---|---|---|---|---|---|---|---|
+| S1 LLM plans alone | 0/21 | 33% | — | 29% | 0.24 | 5.0 | 155 |
+| S2 LLM plans + validator feedback | 3/21 | 19% | 0.92 | 31% | 0.33 | 10.5 | 383 |
+| S3 rules, no LLM (template wording) | 21/21 | 0% | 1.00 | 53% | 0 | 0 | 4 |
+| S3 rules, held-out paraphrases | 8/21 (47/150 overall) | 0% | 0.82 | 50% | 0 | 0 | 4 |
+| **S4 REWEAR** | **15/21** | **0%** | 0.92 | 50% | 0 | 1 | 68 |
+| **S4 REWEAR, paraphrases** | **14/21** | 0% | 0.86 | 56% | 0 | 1 | 62 |
+
+- **H1 supported (small sample).** S2 compiles as well as S4 but fails once the LLM selects garments (1 day: 3/6; 3 and 7 days: 0/15). Every S4 failure (13 over both wordings) is a compilation error; the solver never violated a compiled constraint.
+- **H2 supported for utilisation/repetition, quality only by proxy.** S4 vs S1: 7-day coverage 50% vs 29%, Gini of wear 0.43 vs 0.66, repeated outfits 0 vs 0.24. CP-SAT vs backtracking with gold constraints (150 requests): coverage 29.5% vs 26.9%, repeats 0 vs 0.04, colour proxy 0.84 vs 0.76.
+- **H3 not tested**: no human ratings collected (protocol in `benchmark/human/`). The 7B pair ratings are order-sensitive (67–72% of pairs disagree between orders).
+- **Model size** (`benchmark/results/models/models.md`): compile F1 0.52 (1.5B, 19 s), 0.74 (3B, 33 s), 0.92 (7B, 52 s). LoRA was not run: no GPU, and training data from the benchmark generator would inflate the template score.
+- **Preference learning** (scripted personas, `benchmark/results/personas/`): rejected outfits in the last two rounds 28% (control) → 4% (learning).
+
+## Install and run
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt      # streamlit, ortools, matplotlib, pytest, python-dotenv
+Copy-Item .env.example .env                                   # LLM_BASE_URL, LLM_MODEL (default qwen2.5:7b via Ollama)
+ollama pull qwen2.5:7b                                        # + qwen2.5:3b, qwen2.5:1.5b for the model comparison
+.venv\Scripts\python -m streamlit run app.py                  # the app
+.venv\Scripts\python -m pytest -q                             # tests (LLM mocked; ~4 min, CP-SAT limits from tests/rewear_test.toml)
+bash experiments/campaign.sh 3 qwen2.5-7b                     # the whole campaign (3 requests per cell; 0 = all 150)
+.venv\Scripts\python -m benchmark.evaluate; .venv\Scripts\python -m benchmark.plots
+```
+Single steps: `python -m benchmark.run --systems S0,S3,S3o` (no LLM, all 150), `--systems S4 --model qwen2.5-7b --build-compat`, `--text paraphrase`, `--sample N`, `--ids R001,R002`. Runs resume where they stopped; raw outputs go to `benchmark/results/raw/<system>[@model][~para].jsonl`.
+
+**GPU / other models.** `llm.py` talks to Ollama or any OpenAI-compatible server (vLLM, llama.cpp server, an API). Declare models in `config/rewear.toml` (`[[models]]`, optional `base_url` and `api_key_env` for a GPU server or an API model) and select them with `--model`. On a machine with an NVIDIA GPU, Ollama offloads layers automatically; `model_bench.py` records how much of each model sits in VRAM (`ollama ps`) and `nvidia-smi` memory. The development machine has **no NVIDIA GPU** (Intel Iris Xe), so the LLM runs reported here are CPU runs on stratified samples.
+
+**Human ratings.** `python -m benchmark.human.export --runs S1@qwen2.5-7b,S3,S4@qwen2.5-7b --n 100`, then each of ≥5 raters runs `streamlit run benchmark/human/rate.py`; `python -m benchmark.evaluate` adds agreement and correlations. No rating is simulated.
+
+**Reproducibility.** Generator seed, CP-SAT seed and bootstrap seeds are in `config/rewear.toml`; LLM calls use temperature 0. With the default wall-clock limit CP-SAT may return a different plan when it stops before proving optimality (the status is stored with every plan); set `deterministic = true` for bit-for-bit reproducible solves.
+
+---
+
+# History: earlier versions
 
 This version implements the CC3 MVP (18 garments, three days) with a live LLM as the central agent, following Practical 4b. No demo fallback. The LLM chooses tools, compiles constraints and explains results. Python searches and independently verifies the formalized constraints, not the correctness of the natural-language interpretation.
 

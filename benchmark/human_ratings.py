@@ -13,14 +13,14 @@ reported as unavailable.
 import argparse, csv, random, sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from benchmark.run import load, COMPAT_CACHE
+from benchmark.run import load, COMPAT_CACHE, V1
 from compatibility import CompatibilityMatrix, rule_score, describe
 
-OUT=Path(__file__).parent/'results'/'human_ratings.csv'
+OUT=Path(__file__).parent/'v1'/'results'/'human_ratings.csv'  # v1 pair study (superseded by benchmark/human/)
 
 
 def export(n=60, seed=0):
-    wardrobes,_=load(); m=CompatibilityMatrix(COMPAT_CACHE)
+    wardrobes,_=load(V1); m=CompatibilityMatrix(COMPAT_CACHE)
     rated=[(wid,a,b,m.score(a,b)) for wid,w in wardrobes.items() for a,b in m.pairs(w) if m.score(a,b) is not None]
     if not rated: raise SystemExit('No LLM-rated pairs yet: run python -m benchmark.run --systems S4 --build-compat first.')
     rng=random.Random(seed); bins=[[r for r in rated if lo<=r[3]<hi] for lo,hi in ((0,.4),(.4,.7),(.7,1.01))]

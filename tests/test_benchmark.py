@@ -20,8 +20,13 @@ def test_generator_reproducible_and_balanced(bench):
     assert sorted(len(w) for w in wardrobes.values())==[30,35,40,45,50]
     assert len(requests)==150 and Counter(r['horizon'] for r in requests)=={1:50,3:50,7:50}
     assert set(Counter(r['complexity'] for r in requests))=={'L1','L2','L3'}
-    assert 'infeasible' in {r['expected_status'] for r in requests}
-    assert all(precheck(r['text']) is None for r in requests)   # benchmark requests are all plannable
+    ranges={1:(1,2),3:(3,4),7:(5,7)}  # levels of the proposal: 1-2, 3-4 and 5-7 hard constraints
+    assert all(ranges[r['horizon']][0]<=r['n_constraints']<=ranges[r['horizon']][1] for r in requests)
+    assert all(r['n_constraints']==len(r['gold_constraints']) for r in requests)
+    assert Counter(r['expected_status'] for r in requests)['infeasible']==12
+    assert {r['infeasibility'] for r in requests if r['expected_status']=='infeasible'}=={'shoes','rain','dress_code'}
+    assert all(precheck(r['text']) is None and precheck(r['text_paraphrase']) is None for r in requests)   # all plannable
+    assert all(r['text']!=r['text_paraphrase'] for r in requests)
 
 
 def test_gold_days_match_text_horizon(bench):
@@ -42,7 +47,7 @@ def test_check_plan_counts_violations_and_invented(bench):
     wardrobes,requests=bench
     item=next(r for r in requests if r['expected_status']=='success' and r['horizon']==3)
     w=wardrobes[item['wardrobe_id']]
-    good=systems.s3_solver_rules(item,w)
+    good=systems.s3o_solver_gold(item,w)
     checks,invented,_=metrics.check_plan(item,w,good['outfits'])
     assert all(ok==tot for ok,tot in checks.values()) and invented==[]
     bad=[dict(o,top='made_up_top') for o in good['outfits']]
@@ -54,7 +59,7 @@ def test_s0_s3_on_benchmark_sample(bench):
     wardrobes,requests=bench
     for item in requests[::15]:
         w=wardrobes[item['wardrobe_id']]
-        for s in ('S0','S3'):
+        for s in ('S0','S3','S3o'):
             res=systems.run(s,item,w)
             row=metrics.evaluate_result(item,w,res)
             assert row['correct'], (s,item['id'],res.get('message'))
@@ -71,7 +76,7 @@ def _fake_llm(gold, wardrobe):
         if 'top' in props:
             day=next(d for d in gold['days'] if d['day'] in messages[1]['content'].split('Choose the outfit for ')[1][:12])
             from cpsat_planner import plan_cpsat
-            p=plan_cpsat(wardrobe,{**gold,'days':[day],'avoid_same_bottom_consecutive_days':False})
+            p=plan_cpsat(wardrobe,{**gold,'days':[day],'avoid_same_bottom_consecutive_days':False,'required_items':[q for q in gold.get('required_items',[]) if q['day']==day['day']],'include_least_worn':0})
             return json.dumps({**{k:p['outfits'][0][k] for k in ('top','bottom','shoes','jacket')},'impossible':False})
         raise AssertionError(props)
     return chat_json
@@ -79,7 +84,7 @@ def _fake_llm(gold, wardrobe):
 
 def test_llm_systems_with_mocked_model(bench, monkeypatch):
     wardrobes,requests=bench
-    item=next(r for r in requests if r['horizon']==1 and r['complexity']=='L3' and r['expected_status']=='success')
+    item=next(r for r in requests if r['horizon']==1 and r['n_constraints']==2 and r['expected_status']=='success' and not r['least_worn_resolved'])
     w=wardrobes[item['wardrobe_id']]
     gold={**item['gold_compiled']}
     monkeypatch.setattr(llm,'chat_json',_fake_llm(item['gold_request'],w))
@@ -101,3 +106,66 @@ def test_horizon_resolution():
     assert [d['day'] for d in r['days']]==['Tuesday','Wednesday','Thursday','Friday','Saturday']
     assert stated_days("I don't mind the same trousers two days in a row.") is None
     assert normalize_horizon('Friday only.',mk('Friday'),today)==(mk('Friday'),False)
+
+
+def test_gold_programs_agree_with_validator(bench):
+    """The benchmark's checker programs and the independent validator agree on every S3o plan and on corrupted plans."""
+    from validator import validate_plan
+    from benchmark import checks
+    import random
+    wardrobes,requests=bench; rng=random.Random(1)
+    for item in requests[::7]:
+        if item['expected_status']!='success': continue
+        w=wardrobes[item['wardrobe_id']]
+        plan=systems.s3o_solver_gold(item,w)['outfits']
+        variants=[plan]
+        for _ in range(3):  # swap one garment for a random one of the same category
+            bad=[dict(o) for o in plan]; o=rng.choice(bad); c=rng.choice(('top','bottom','shoes','jacket'))
+            o[c]=rng.choice([x['id'] for x in w if x['category']==c]); variants.append(bad)
+        for v in variants:
+            res,invented,_=checks.check(item,w,v)
+            assert checks.strictly_valid(res,invented)==validate_plan(w,item['gold_request'],dict(status='success',outfits=v))['valid'], item['id']
+
+
+def test_each_stated_checker_detects_its_violation(bench):
+    from benchmark import checks
+    wardrobes,requests=bench
+    seen=set()
+    for item in requests:
+        if item['expected_status']!='success': continue
+        w=wardrobes[item['wardrobe_id']]; plan=systems.s3o_solver_gold(item,w)['outfits']
+        for c in item['gold_constraints']:
+            if c['type'] in seen: continue
+            bad=[dict(o) for o in plan]
+            if c['type']=='rain': next(o for o in bad if o['day']==c['day'])['jacket']=None
+            elif c['type']=='exclude_item':
+                x=next(x for x in w if x['id']==c['item']); bad[0][x['category']]=x['id']
+            elif c['type']=='require_item':
+                for o in bad:
+                    for k in ('top','bottom','shoes','jacket'):
+                        if o.get(k)==c['item']: o[k]=None
+            elif c['type']=='once_only':
+                x=next(x for x in w if x['id']==c['item'])
+                if len(bad)<2: continue
+                bad[0][x['category']]=bad[1][x['category']]=x['id']
+            else: continue
+            res,_,_=checks.check(item,w,bad)
+            assert res['stated:'+c['type']][0]<res['stated:'+c['type']][1], (item['id'],c)
+            seen.add(c['type'])
+    assert seen=={'rain','exclude_item','require_item','once_only'}
+
+
+def test_rule_compiler_is_exact_on_templates_and_not_on_paraphrases(bench):
+    """S3's hand-written compiler matches the template sentences it was written for, and loses accuracy on held-out paraphrases."""
+    from rule_compiler import compile_rules
+    wardrobes,requests=bench
+    def f1(field):
+        out=[]
+        for r in requests:
+            try:
+                c=compile_rules(r[field],wardrobes[r['wardrobe_id']],dt.date.fromisoformat(r['today']))
+                out.append(metrics.prf(metrics.atoms(c,[d['min_warmth'] is not None for d in c['days']]),metrics.gold_atoms(r))[2])
+            except ValueError: out.append(0.0)
+        return sum(out)/len(out)
+    assert f1('text')>0.99
+    assert f1('text_paraphrase')<0.95

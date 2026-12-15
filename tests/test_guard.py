@@ -9,14 +9,14 @@ AMBIGUOUS=json.load(open('evaluation/ambiguous_requests.json'))
 
 @pytest.mark.parametrize('text',AMBIGUOUS+[
     'Mets ma tenue préférée demain.','Plan 10 outfits.','Plan my outfits for the next two weeks.',
-    'Something matching for Friday.','Prévois des tenues pour la pluie mardi.','Habille-moi correctement.'])
+    'Something matching for Friday.','Prévois des tenues pour la neige mardi.','Habille-moi correctement.'])
 def test_precheck_refuses(text):
     assert precheck(text)
 
 @pytest.mark.parametrize('text',[e[0] for e in EXAMPLES.values()]+[
     'Friday only, casual.','Five casual outfits starting tomorrow.','Tuesday interview, Wednesday 5 degrees.',
     'Plan 7 days.','Dress appropriately for my interview on Tuesday.','Entretien mardi, mercredi froid.',
-    'Monday formal, Tuesday casual.','Three casual outfits, it is cool on Wednesday.'])
+    'Monday formal, Tuesday casual.','Three casual outfits, it is cool on Wednesday.','Prévois des tenues pour la pluie mardi.'])
 def test_precheck_accepts(text):
     assert precheck(text) is None
 

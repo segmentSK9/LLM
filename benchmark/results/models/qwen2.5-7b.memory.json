@@ -1,0 +1,21 @@
+{
+ "ollama": [
+  {
+   "name": "qwen2.5:7b",
+   "size_mb": 4835,
+   "vram_mb": 0
+  },
+  {
+   "name": "qwen2.5:3b",
+   "size_mb": 2068,
+   "vram_mb": 0
+  },
+  {
+   "name": "qwen2.5:1.5b",
+   "size_mb": 1119,
+   "vram_mb": 0
+  }
+ ],
+ "nvidia": {},
+ "load_seconds": 13.5
+}

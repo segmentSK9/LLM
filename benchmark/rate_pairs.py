@@ -9,7 +9,7 @@ import csv
 from pathlib import Path
 import streamlit as st
 
-CSV = Path(__file__).parent / 'results' / 'human_ratings.csv'
+CSV = Path(__file__).parent / 'v1' / 'results' / 'human_ratings.csv'  # v1 pair study
 LABELS = {1: '1 · ne vont pas ensemble', 2: '2 · plutôt non', 3: '3 · neutre', 4: '4 · plutôt oui', 5: '5 · vont très bien ensemble'}
 
 

@@ -12,6 +12,11 @@ can be explained with a minimal conflicting subset)
     unavailable[i]    garment i is never used (available == False)
     wear_limit[i]     garment i is used at most remaining_wears times (laundry)
     no_repeat[d]      the bottom of day d differs from the bottom of day d-1 (if requested)
+    rain[d]           a waterproof jacket is worn on a rainy day
+    colour[c]         no garment of a forbidden colour is worn
+    once[i]           garment i is worn at most once ("don't repeat the blazer")
+    require[i, d]     garment i is worn on day d (d empty: on at least one day)
+    least_worn[i]     garment i, one of the k least-worn eligible garments, is worn at least once
 Soft preferences (objective, maximised; they never change feasibility)
     compatibility     LLM (or rule-based) pair scores in [0,1], centred at 0.5
     repetition        penalty for every wear of a garment beyond its first in the plan
@@ -25,10 +30,12 @@ backtracking baseline, kept for comparison) and are re-checked by validator.vali
 """
 import copy
 from ortools.sat.python import cp_model
-from schema import check_request, CATEGORIES
+import config
+from schema import check_request, normalize_request, colour_banned, least_worn_ids, CATEGORIES
 
 PAIR_TYPES=(('top','bottom'),('top','shoes'),('bottom','shoes'),('jacket','top'),('jacket','bottom'))
 DEFAULT_WEIGHTS=dict(compatibility=1.0,repetition=0.6,outfit_repeat=2.0,utilization=0.3,history=0.2,jacket=0.3,preference=1.0)
+DEFAULT_WEIGHTS.update(config.weights())
 SCALE=1000  # CP-SAT needs integer coefficients
 REQUIRED=('top','bottom','shoes')
 WARMTH_NAMES={1:'light',2:'moderate',3:'warm'}
@@ -38,6 +45,7 @@ class _Problem:
     """CP-SAT model of one request. objective=False builds the pure feasibility model used for diagnosis."""
 
     def __init__(self, wardrobe, request, objective=True, compat=None, prefs=None, weights=None):
+        request=normalize_request(request)
         self.wardrobe=wardrobe; self.request=request; self.days=request['days']
         self.model=m=cp_model.CpModel()
         n=len(self.days)
@@ -57,6 +65,23 @@ class _Problem:
             if d and request['avoid_same_bottom_consecutive_days']:
                 lit=self._lit(('no_repeat',d))
                 for x in by_cat['bottom']: m.AddBoolOr([self.x[d-1,x['id']].Not(),self.x[d,x['id']].Not(),lit.Not()])
+            if day.get('rain'):
+                m.AddBoolOr([self.x[d,x['id']] for x in by_cat['jacket'] if x.get('waterproof')]+[self._lit(('rain',d)).Not()])
+        pos={day['day']:d for d,day in enumerate(self.days)}
+        for c in request['forbidden_colours']:
+            lit=self._lit(('colour',c.lower()))
+            for x in wardrobe:
+                if x['color'].strip().lower()==c.strip().lower():
+                    for d in range(n): m.AddImplication(lit,self.x[d,x['id']].Not())
+        known={x['id'] for x in wardrobe}
+        for i in request['once_only_item_ids']:
+            if i in known: m.Add(sum(self.x[d,i] for d in range(n))<=1).OnlyEnforceIf(self._lit(('once',i)))
+        for q in request['required_items']:
+            i=q['item_id']; lit=self._lit(('require',(i,q['day'] or '')))
+            if q['day']: m.AddImplication(lit,self.x[pos[q['day']],i])
+            else: m.AddBoolOr([self.x[d,i] for d in range(n)]+[lit.Not()])
+        for i in least_worn_ids(wardrobe,request):
+            m.AddBoolOr([self.x[d,i] for d in range(n)]+[self._lit(('least_worn',i)).Not()])
         for x in wardrobe:
             for kind,applies in (('exclude',x['id'] in request['forbidden_item_ids']),('unavailable',not x['available'])):
                 if applies:
@@ -72,7 +97,7 @@ class _Problem:
         return lit
 
     def _usable(self, x, day):
-        return x['available'] and x['id'] not in self.request['forbidden_item_ids'] and x['formality']==day['formality'] and x.get('remaining_wears')!=0
+        return x['available'] and x['id'] not in self.request['forbidden_item_ids'] and not colour_banned(x,self.request) and x['formality']==day['formality'] and x.get('remaining_wears')!=0
 
     def _objective(self, compat, prefs, w):
         m=self.model; n=len(self.days); terms=[]
@@ -124,9 +149,15 @@ class _Problem:
     def solve(self, assumptions, time_limit=10.0, workers=8, seed=0):
         m=self.model; m.ClearAssumptions(); m.AddAssumptions([self.groups[g] for g in assumptions])
         solver=cp_model.CpSolver()
-        solver.parameters.max_time_in_seconds=time_limit
         solver.parameters.num_workers=workers
         solver.parameters.random_seed=seed
+        if config.solver().get('deterministic',False):
+            # Bit-for-bit reproducible across runs: interleaved parallel search under a deterministic time budget (slower).
+            solver.parameters.interleave_search=True; solver.parameters.max_deterministic_time=time_limit
+        else:
+            # Wall-clock limit: when the limit is hit before optimality is proved, the returned plan may differ between
+            # runs (the solve status, OPTIMAL or FEASIBLE, is recorded with every plan).
+            solver.parameters.max_time_in_seconds=time_limit
         return solver,solver.Solve(m)
 
 
@@ -134,19 +165,22 @@ def _missing_categories(wardrobe):
     return [c for c in REQUIRED if not any(x['category']==c for x in wardrobe)]
 
 
-def plan_cpsat(wardrobe, request, compat=None, prefs=None, weights=None, time_limit=10.0, diagnose=True, seed=0):
+def plan_cpsat(wardrobe, request, compat=None, prefs=None, weights=None, time_limit=None, diagnose=True, seed=None):
     """Plan all days jointly. Returns the same dict as plan_outfits plus `solver` and, when infeasible, `diagnosis`.
 
     compat: optional function (item_a, item_b) -> score in [0, 1].
     prefs:  optional object with item_score(item) and pair_score(item_a, item_b) (see preferences.py).
     """
-    check_request(request,wardrobe)
+    request=check_request(request,wardrobe)
+    cfg=config.solver()
+    time_limit=cfg.get('time_limit',10.0) if time_limit is None else time_limit
+    seed=cfg.get('seed',0) if seed is None else seed
     missing=_missing_categories(wardrobe)
     if missing:
         msg='Your wardrobe has no '+' or '.join(missing)+': every outfit needs a top, a bottom and shoes.'
         return dict(status='infeasible',outfits=[],message=msg,diagnosis=dict(conflict=[],explanation=msg,relaxations=[]),solver=dict(status='MODEL_INVALID'))
     p=_Problem(wardrobe,request,True,compat,prefs,weights)
-    solver,status=p.solve(list(p.groups),time_limit,seed=seed)
+    solver,status=p.solve(list(p.groups),time_limit,workers=cfg.get('workers',8),seed=seed)
     info=dict(status=solver.StatusName(status),wall_time=round(solver.WallTime(),4))
     if status in (cp_model.OPTIMAL,cp_model.FEASIBLE):
         outfits=[]
@@ -191,7 +225,7 @@ def minimal_conflict(wardrobe, request, time_limit=5.0):
 
 
 def describe(label, wardrobe, request):
-    kind,key=label; days=request['days']
+    kind,key=label; request=normalize_request(request); days=request['days']
     name={x['id']:x['name'] for x in wardrobe}
     if kind=='formality': return f"{days[key]['day']} must be {days[key]['formality']}"
     if kind=='warmth': return f"{days[key]['day']} needs {WARMTH_NAMES[days[key]['min_warmth']]} warmth (a top or outerwear rated {days[key]['min_warmth']} or more)"
@@ -201,12 +235,18 @@ def describe(label, wardrobe, request):
         rw=next(x['remaining_wears'] for x in wardrobe if x['id']==key)
         return f"{name[key]} has {rw} wear{'s' if rw!=1 else ''} left before washing"
     if kind=='no_repeat': return f"the same trousers cannot be worn on {days[key-1]['day']} and {days[key]['day']}"
+    if kind=='rain': return f"{days[key]['day']} is rainy, so a waterproof jacket is needed"
+    if kind=='colour': return f"you left out {key} garments"
+    if kind=='once': return f"{name[key]} may be worn only once"
+    if kind=='require':
+        item,day=key; return f"{name[item]} must be worn"+(f" on {day}" if day else '')
+    if kind=='least_worn': return f"{name[key]} is one of the {request.get('include_least_worn')} least-worn garments you asked to wear"
     return str(label)
 
 
 def _relaxed(wardrobe, request, label):
     """(description, wardrobe, request) after relaxing one constraint group, or None if not relaxable."""
-    kind,key=label; w=copy.deepcopy(wardrobe); r=copy.deepcopy(request); days=r['days']
+    kind,key=label; w=copy.deepcopy(wardrobe); r=normalize_request(request); days=r['days']
     name={x['id']:x['name'] for x in w}
     if kind=='formality':
         other='casual' if days[key]['formality']=='formal' else 'formal'
@@ -221,6 +261,19 @@ def _relaxed(wardrobe, request, label):
         next(x for x in w if x['id']==key)['remaining_wears']=None; return f"wash {name[key]} during the period",w,r
     if kind=='no_repeat':
         r['avoid_same_bottom_consecutive_days']=False; return 'allow the same trousers on consecutive days',w,r
+    if kind=='rain':
+        days[key]['rain']=False; return f"go without a waterproof jacket on {days[key]['day']}",w,r
+    if kind=='colour':
+        r['forbidden_colours']=[c for c in r['forbidden_colours'] if c.strip().lower()!=key]; return f"allow {key} garments again",w,r
+    if kind=='once':
+        r['once_only_item_ids'].remove(key); return f"allow {name[key]} to be worn twice",w,r
+    if kind=='require':
+        item,day=key; r['required_items']=[q for q in r['required_items'] if (q['item_id'],q['day'] or '')!=(item,day)]
+        return f"do not require {name[item]}"+(f" on {day}" if day else ''),w,r
+    if kind=='least_worn':
+        others=[i for i in least_worn_ids(wardrobe,request) if i!=key]
+        r['include_least_worn']=0; r['required_items']+=[dict(item_id=i,day=None) for i in others if not any(q['item_id']==i for q in r['required_items'])]
+        return f"do not require {name[key]} among the least-worn garments",w,r
     return None
 
 
@@ -235,10 +288,26 @@ def diagnose_infeasibility(wardrobe, request, time_limit=5.0):
     core=minimal_conflict(wardrobe,request,time_limit)
     if core is None: return None
     reasons=[describe(g,wardrobe,request) for g in core]
-    relaxations=[]
+    relaxations=[]; options=[]
     for g in core:
         relaxed=_relaxed(wardrobe,request,g)
-        if relaxed and is_feasible(relaxed[1],relaxed[2],time_limit): relaxations.append(relaxed[0])
+        if relaxed and is_feasible(relaxed[1],relaxed[2],time_limit):
+            relaxations.append(relaxed[0])
+            before={x['id']:x for x in wardrobe}
+            changes={x['id']:{k:v for k,v in x.items() if before[x['id']].get(k)!=v} for x in relaxed[1] if x!=before[x['id']]}
+            options.append(dict(text=relaxed[0],constraint=_jsonable(g),request=relaxed[2],item_changes=changes))
     explanation=('No plan can satisfy all your requirements. These conflict: '+'; '.join(reasons)+'.') if reasons else 'No plan satisfies all hard constraints.'
     if relaxations: explanation+=' Any one of these would make a plan possible: '+'; '.join(relaxations)+'.'
-    return dict(conflict=[list(g) for g in core],reasons=reasons,explanation=explanation,relaxations=relaxations)
+    return dict(conflict=[_jsonable(g) for g in core],reasons=reasons,explanation=explanation,relaxations=relaxations,options=options)
+
+
+def _jsonable(label):
+    kind,key=label
+    return [kind,list(key) if isinstance(key,tuple) else key]
+
+
+def apply_relaxation(wardrobe, option):
+    """(wardrobe, request) after a relaxation the user has CONFIRMED; the stored wardrobe itself is not modified."""
+    w=copy.deepcopy(wardrobe)
+    for x in w: x.update(option.get('item_changes',{}).get(x['id'],{}))
+    return w,copy.deepcopy(option['request'])

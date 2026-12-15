@@ -6,8 +6,11 @@ from itertools import combinations
 from collections import Counter
 from cpsat_planner import PAIR_TYPES
 from compatibility import rule_score
+from schema import normalize_request
+from benchmark import checks
 
 CORE=('top','bottom','shoes')
+COMPILING=('S2','S3','S4')  # systems that output a compiled request (S3: rule-based compiler, S2/S4: LLM compiler)
 
 
 # ---------------------------------------------------------------- statistics
@@ -57,10 +60,16 @@ def atoms(request, stated=None):
     stated warmth values are constraints the compiler extracted, forecast-filled ones are not counted.
     """
     if not request: return set()
+    request=normalize_request(request)
     out={('day',d['day']) for d in request['days']}|{('formality',d['day'],d['formality']) for d in request['days']}
     for i,d in enumerate(request['days']):
         if stated is None or stated[i]: out.add(('warmth',d['day'],d['min_warmth']))
+        if d.get('rain'): out.add(('rain',d['day']))
     out|={('exclude',i) for i in request['forbidden_item_ids']}
+    out|={('colour',c.strip().lower()) for c in request['forbidden_colours']}
+    out|={('require',q['item_id'],q['day']) for q in request['required_items']}
+    out|={('once',i) for i in request['once_only_item_ids']}
+    if request['include_least_worn']: out.add(('least_worn',request['include_least_worn']))
     if not request['avoid_same_bottom_consecutive_days']: out.add(('allow_repeat',))
     return out
 
@@ -77,34 +86,8 @@ def gold_atoms(item):
 # ---------------------------------------------------------------- plans
 
 def check_plan(item, wardrobe, outfits):
-    """Per-constraint checks of a plan against the gold request: dict name -> (satisfied, total), plus invented IDs."""
-    gold=item['gold_request']; index={x['id']:x for x in wardrobe}
-    checks={k:[0,0] for k in ('days','complete','formality','warmth','exclusions','availability','no_repeat','wear_limit')}
-    def tick(k, ok): checks[k][0]+=bool(ok); checks[k][1]+=1
-    invented=set(); usage=Counter()
-    tick('days',[o.get('day') for o in outfits]==[d['day'] for d in gold['days']])
-    for i,d in enumerate(gold['days']):
-        o=outfits[i] if i<len(outfits) else {}
-        pieces=[]
-        for c in ('top','bottom','shoes','jacket'):
-            gid=o.get(c)
-            if gid is None: continue
-            x=index.get(gid)
-            if x is None or x['category']!=c: invented.add(str(gid)); continue
-            pieces.append(x); usage[gid]+=1
-        tick('complete',all(o.get(c) in index and index[o.get(c)]['category']==c for c in CORE))
-        for x in pieces:
-            tick('formality',x['formality']==d['formality'])
-            tick('exclusions',x['id'] not in gold['forbidden_item_ids'])
-            tick('availability',x['available'])
-        tick('warmth',max([x['warmth'] for x in pieces if x['category'] in ('top','jacket')]+[0])>=d['min_warmth'])
-        if i and gold['avoid_same_bottom_consecutive_days']:
-            prev=outfits[i-1].get('bottom') if i-1<len(outfits) else None
-            tick('no_repeat',not (o.get('bottom') and o.get('bottom')==prev))
-    for gid,n in usage.items():
-        rw=index[gid].get('remaining_wears')
-        if rw is not None: tick('wear_limit',n<=rw)
-    return {k:tuple(v) for k,v in checks.items()},sorted(invented),usage
+    """Per-constraint checks of a plan against the gold annotation (benchmark/checks.py): dict name -> (satisfied, total), invented IDs, wear counts."""
+    return checks.check(item,wardrobe,outfits)
 
 
 def aesthetic(outfits, wardrobe, compat=None):
@@ -132,18 +115,23 @@ def repeated_outfits(outfits):
 def evaluate_result(item, wardrobe, result, compat=None):
     """One row of per-request metrics."""
     expected=item['expected_status']; status=result.get('status'); outfits=result.get('outfits') or []
-    row=dict(system=result['system'],request_id=item['id'],wardrobe_id=item['wardrobe_id'],horizon=item['horizon'],complexity=item['complexity'],
+    row=dict(system=result['system'],model=result.get('model',''),request_id=item['id'],wardrobe_id=item['wardrobe_id'],horizon=item['horizon'],complexity=item['complexity'],
+             n_constraints=item.get('n_constraints'),
              language=item['language'],expected=expected,status=status,seconds=result.get('seconds'),
              llm_calls=result['usage']['calls'],prompt_tokens=result['usage']['prompt_tokens'],completion_tokens=result['usage']['completion_tokens'],
              error=result.get('error',''))
     if status=='success':
-        checks,invented,usage=check_plan(item,wardrobe,outfits)
-        row['hard_valid']=all(ok==tot for ok,tot in checks.values()) and not invented
-        for k,(ok,tot) in checks.items(): row[f'sat_{k}']=ok; row[f'tot_{k}']=tot
+        res,invented,usage=check_plan(item,wardrobe,outfits)
+        row['hard_valid']=checks.strictly_valid(res,invented)
+        for k,(ok,tot) in res.items(): row[f'sat_{k}']=ok; row[f'tot_{k}']=tot
+        stated=[(ok,tot) for k,(ok,tot) in res.items() if k.startswith('stated:')]
+        row['stated_satisfied']=sum(ok for ok,_ in stated); row['stated_total']=sum(t for _,t in stated)
         row['invented_items']=len(invented)
         used=len(usage); slots=sum(1 for o in outfits for c in ('top','bottom','shoes','jacket') if o.get(c))
         row['distinct_ratio']=used/slots if slots else None
         row['wardrobe_coverage']=used/sum(1 for x in wardrobe if x['available'])
+        row['gini_plan']=gini([usage.get(x['id'],0) for x in wardrobe if x['available']])
+        row['stated_rate']=row['stated_satisfied']/row['stated_total'] if row['stated_total'] else None
         row['repeated_outfits']=repeated_outfits(outfits)
         row['aesthetic_rules'],row['aesthetic_llm']=aesthetic(outfits,wardrobe,compat)
         row['usage']=dict(usage)
@@ -151,10 +139,10 @@ def evaluate_result(item, wardrobe, result, compat=None):
         row['hard_valid']=False; row['invented_items']=0
     row['correct']=(status=='success' and row['hard_valid']) if expected=='success' else status=='infeasible'
     compiled=result.get('compiled')
-    if compiled is not None and result['system'] in ('S2','S4'):
+    if compiled is not None and result['system'] in COMPILING:
         stated=[s=='user' for s in result.get('warmth_sources') or []] or None
         row['compile_p'],row['compile_r'],row['compile_f1']=prf(atoms(compiled,stated),gold_atoms(item))
         row['compile_exact']=atoms(compiled,stated)==gold_atoms(item)
-    elif result['system'] in ('S2','S4'):
+    elif result['system'] in COMPILING:
         row['compile_p']=row['compile_r']=row['compile_f1']=0.0; row['compile_exact']=False
     return row

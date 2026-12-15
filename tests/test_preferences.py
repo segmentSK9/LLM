@@ -64,3 +64,12 @@ def test_persistence(tmp_path):
     again=s.preferences()
     assert again.weights==p.weights and len(again.feedback)==1
     assert again.describe(WARDROBE)[0]['text'].startswith('avoids')
+
+
+def test_sentiment_is_per_clause():
+    """Regression found by the persona experiment: 'too' must not flip the preference for neutrals."""
+    from preferences import extract_rules
+    ops, _ = extract_rules('Too bright for me, I prefer neutral colours.', [], [])
+    w = {}
+    for f, d in ops: w[f] = w.get(f, 0) + d
+    assert w['class:colourful'] < 0 and w['class:neutral'] > 0

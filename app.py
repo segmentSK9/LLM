@@ -6,7 +6,8 @@ import streamlit as st
 from agent import run_agent, run_structured, repair_options, warm_up
 from examples import EXAMPLES
 from outfit_planner import plan_outfits
-from cpsat_planner import plan_cpsat
+from cpsat_planner import plan_cpsat, apply_relaxation
+from explain import explain_infeasibility
 from compatibility import CompatibilityMatrix, rule_score
 from preferences import extract_llm
 from validator import validate_plan
@@ -406,6 +407,32 @@ with week_tab:
                 if respect_laundry and laundry: options.append('do the laundry (mark garments as washed in My wardrobe)')
                 st.write('What would make it work (nothing is changed for you): '+('; '.join(options) or 'nothing found.'))
 
+def relaxation_panel(plan, request, dates, key):
+    """Explain an infeasible plan and let the user CONFIRM one relaxation before anything is replanned."""
+    d=plan.get('diagnosis') or {}
+    if not d.get('options'): return
+    if st.button('Explain this with the LLM',key=f'explain_{key}'):
+        with st.spinner('Asking the LLM to explain the conflict…'):
+            st.session_state[f'explanation_{key}']=explain_infeasibility(d,wardrobe)
+    e=st.session_state.get(f'explanation_{key}')
+    if e: st.info(e['text']+('' if e['source']=='llm' else f"  \n(source: {e['source']})"))
+    st.write('Each change below would make a plan possible. Nothing changes until you confirm one; your wardrobe is never modified.')
+    for k,o in enumerate(d['options']):
+        c1,c2=st.columns([3,1])
+        ok=c1.checkbox(f"I accept: {o['text']}",key=f'confirm_{key}_{k}')
+        if c2.button('Replan',key=f'relax_{key}_{k}',disabled=not ok):
+            w2,r2=apply_relaxation(wardrobe,o)
+            st.session_state[f'relaxed_{key}']=(o['text'],r2,make_plan(w2,r2),w2)
+    got=st.session_state.get(f'relaxed_{key}')
+    if got:
+        text,r2,p2,w2=got
+        v2=validate_plan(w2,r2,p2) if p2['status']=='success' else None
+        if v2 and v2['valid']:
+            status(f'Plan after your confirmed change ({text}); verified.')
+            show_plan(p2,r2,dates,allow_record=False,key=f'relaxed_{key}')
+        else: status(f'Even with that change no verified plan exists: {p2.get("message","")}',ok=False)
+
+
 start_model()
 
 with ai_tab:
@@ -449,11 +476,19 @@ with ai_tab:
                                     f'<p class="rw-wx"><b>{esc(d["formality"].title())}</b> · {WARMTH[d["min_warmth"]]} warmth</p>'
                                     +(f'<p class="rw-quiet">{SOURCE[src]}</p>' if src else ''))
                 excluded_names=', '.join(index.get(i,{'name':i})['name'] for i in req['forbidden_item_ids']) or 'nothing'
-                st.caption(('No same trousers two days running' if req['avoid_same_bottom_consecutive_days'] else 'Trouser repeats allowed')+' · Left out: '+excluded_names)
+                nm=lambda i:index.get(i,{'name':i})['name']
+                extra=([f"Rain: {', '.join(d['day'] for d in req['days'] if d.get('rain'))}"] if any(d.get('rain') for d in req['days']) else [])
+                extra+=([f"No {', '.join(req['forbidden_colours'])}"] if req.get('forbidden_colours') else [])
+                extra+=[f"Wear {nm(q['item_id'])}"+(f" on {q['day']}" if q['day'] else '') for q in req.get('required_items',[])]
+                extra+=[f"{nm(i)} at most once" for i in req.get('once_only_item_ids',[])]
+                extra+=([f"Include the {req['include_least_worn']} least-worn garments"] if req.get('include_least_worn') else [])
+                st.caption(' · '.join([('No same trousers two days running' if req['avoid_same_bottom_consecutive_days'] else 'Trouser repeats allowed'),'Left out: '+excluded_names]+extra))
             else:
                 status('The LLM did not compile a valid request. Try rephrasing it.',ok=False)
             section('Your outfits')
-            if p and p['status']=='infeasible': status(p['message'],ok=False)
+            if p and p['status']=='infeasible':
+                status(p['message'],ok=False)
+                relaxation_panel(p,req,ai_dates,'ai')
             elif p and v and v['valid']:
                 if r.get('warnings'):
                     status('The outfits pass verification, but the model may have misread your request. Check before using them: '+' '.join(r['warnings']),ok=False)
