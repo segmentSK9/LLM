@@ -54,7 +54,7 @@ Qwen2.5-7B (Ollama, Q4_K_M, temperature 0, one run) on a laptop CPU (i5-1135G7, 
 
 - **H1 supported (small sample).** S2 compiles as well as S4 but fails once the LLM selects garments (1 day: 3/6; 3 and 7 days: 0/15). Every S4 failure (13 over both wordings) is a compilation error; the solver never violated a compiled constraint.
 - **H2 supported for utilisation/repetition, quality only by proxy.** S4 vs S1: 7-day coverage 50% vs 29%, Gini of wear 0.43 vs 0.66, repeated outfits 0 vs 0.24. CP-SAT vs backtracking with gold constraints (150 requests): coverage 29.5% vs 26.9%, repeats 0 vs 0.04, colour proxy 0.84 vs 0.76.
-- **H3 not tested**: no human ratings collected (protocol in `benchmark/human/`). The 7B pair ratings are order-sensitive (67–72% of pairs disagree between orders).
+- **H3 not supported, weak evidence** (`benchmark/results/human_summary.md`): on 120 pairs rated blind by 2 authors, mean human rating vs 7B compatibility score ρ = −0.06 [−0.31, 0.20] (n=60), vs colour rules ρ = 0.23 [0.05, 0.39]; but the two raters disagree (ρ = −0.18). The outfit-level protocol with ≥5 raters (`benchmark/human/`) was not run. The 7B ratings are also order-sensitive (67–72% of pairs disagree between orders).
 - **Model size** (`benchmark/results/models/models.md`): compile F1 0.52 (1.5B, 19 s), 0.74 (3B, 33 s), 0.92 (7B, 52 s). LoRA was not run: no GPU, and training data from the benchmark generator would inflate the template score.
 - **Preference learning** (scripted personas, `benchmark/results/personas/`): rejected outfits in the last two rounds 28% (control) → 4% (learning).
 

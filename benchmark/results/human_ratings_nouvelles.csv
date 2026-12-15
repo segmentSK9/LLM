@@ -1,0 +1,61 @@
+pair_id,wardrobe_id,garment_a,garment_b,human_rating,llm_score,rule_score
+P061,ORIG,"plum Plum velvet blazer (jacket, formal, classic)","plum Plum fine-knit turtleneck (top, formal, minimal)",,1.0,0.45
+P062,ORIG,"coral Coral kimono jacket (jacket, casual, bohemian)","coral Coral graphic tee (top, casual, streetwear)",,1.0,0.45
+P063,ORIG,"orange Orange windbreaker (jacket, casual, sporty)","silver Silver metallic mini skirt (bottom, casual, avant-garde)",,0.25,0.5
+P064,ORIG,"lilac Lilac cropped puffer (jacket, casual, streetwear)","purple Purple wide-leg trousers (bottom, casual, streetwear)",,0.875,0.6
+P065,ORIG,"plum Plum fine-knit turtleneck (top, formal, minimal)","plum Plum tailored trousers (bottom, formal, classic)",,1.0,0.45
+P066,ORIG,"lilac Lilac wide-leg trousers (bottom, formal, minimal)","rust Rust leather brogues (shoes, formal, classic)",,0.5,0.5
+P067,ORIG,"emerald Emerald tailored blazer (jacket, formal, classic)","teal Teal satin blouse (top, formal, classic)",,0.875,0.6
+P068,ORIG,"purple Purple wide-leg trousers (bottom, casual, streetwear)","teal Teal retro trainers (shoes, casual, retro)",,0.5,0.5
+P069,ORIG,"lavender Lavender silk shirt (top, formal, minimal)","coral Coral leather loafers (shoes, formal, minimal)",,0.25,0.6
+P070,ORIG,"teal Teal oversized hoodie (top, casual, streetwear)","teal Teal retro trainers (shoes, casual, retro)",,1.0,0.45
+P071,ORIG,"rust Rust suede jacket (jacket, formal, classic)","lilac Lilac wide-leg trousers (bottom, formal, minimal)",,0.5,0.5
+P072,ORIG,"rust Rust silk shirt (top, formal, minimal)","rust Rust pencil skirt (bottom, formal, classic)",,0.875,0.45
+P073,ORIG,"coral Coral graphic tee (top, casual, streetwear)","pink Pink platform sneakers (shoes, casual, streetwear)",,0.75,0.6
+P074,ORIG,"plum Plum velvet blazer (jacket, formal, classic)","orange Orange tailored trousers (bottom, formal, classic)",,0.5,0.6
+P075,ORIG,"mustard Mustard corduroy jacket (jacket, casual, vintage)","rust Rust tiered maxi skirt (bottom, casual, bohemian)",,0.625,0.5
+P076,ORIG,"mustard Mustard corduroy jacket (jacket, casual, vintage)","lavender Lavender boxy sweatshirt (top, casual, streetwear)",,0.375,0.5
+P077,ORIG,"rust Rust pencil skirt (bottom, formal, classic)","coral Coral leather loafers (shoes, formal, minimal)",,0.5,0.5
+P078,ORIG,"rust Rust silk shirt (top, formal, minimal)","plum Plum tailored trousers (bottom, formal, classic)",,0.875,0.5
+P079,ORIG,"rust Rust suede jacket (jacket, formal, classic)","rust Rust silk shirt (top, formal, minimal)",,1.0,0.45
+P080,ORIG,"coral Coral kimono jacket (jacket, casual, bohemian)","purple Purple wide-leg trousers (bottom, casual, streetwear)",,0.375,0.5
+P081,ORIG,"emerald Emerald carpenter pants (bottom, casual, streetwear)","lime Lime chunky sneakers (shoes, casual, streetwear)",,0.875,0.6
+P082,ORIG,"plum Plum fine-knit turtleneck (top, formal, minimal)","mustard Mustard derby shoes (shoes, formal, classic)",,0.5,0.5
+P083,ORIG,"plum Plum fine-knit turtleneck (top, formal, minimal)","plum Plum suede loafers (shoes, formal, classic)",,1.0,0.45
+P084,ORIG,"orange Orange windbreaker (jacket, casual, sporty)","purple Purple wide-leg trousers (bottom, casual, streetwear)",,0.625,0.2
+P085,ORIG,"coral Coral kimono jacket (jacket, casual, bohemian)","rust Rust corduroy shirt (top, casual, vintage)",,0.75,0.5
+P086,ORIG,"lavender Lavender boxy sweatshirt (top, casual, streetwear)","mustard Mustard corduroy trousers (bottom, casual, vintage)",,0.5,0.5
+P087,ORIG,"teal Teal satin blouse (top, formal, classic)","orange Orange tailored trousers (bottom, formal, classic)",,0.25,0.6
+P088,ORIG,"teal Teal tuxedo jacket (jacket, formal, classic)","coral Coral poplin shirt (top, formal, classic)",,0.5,0.6
+P089,ORIG,"coral Coral poplin shirt (top, formal, classic)","coral Coral leather loafers (shoes, formal, minimal)",,1.0,0.45
+P090,ORIG,"emerald Emerald varsity jacket (jacket, casual, retro)","emerald Emerald carpenter pants (bottom, casual, streetwear)",,1.0,0.45
+P091,ORIG,"mint Mint oxford shirt (top, formal, classic)","emerald Emerald silk midi skirt (bottom, formal, minimal)",,0.75,0.5
+P092,ORIG,"mustard Mustard silk blouse (top, formal, classic)","coral Coral leather loafers (shoes, formal, minimal)",,0.75,0.5
+P093,ORIG,"turquoise Turquoise hawaiian shirt (top, casual, bohemian)","pink Pink platform sneakers (shoes, casual, streetwear)",,0.375,0.5
+P094,ORIG,"coral Coral poplin shirt (top, formal, classic)","orange Orange tailored trousers (bottom, formal, classic)",,0.75,0.6
+P095,ORIG,"rust Rust corduroy shirt (top, casual, vintage)","rust Rust tiered maxi skirt (bottom, casual, bohemian)",,1.0,0.45
+P096,ORIG,"rust Rust corduroy shirt (top, casual, vintage)","emerald Emerald carpenter pants (bottom, casual, streetwear)",,0.625,0.5
+P097,ORIG,"mint Mint oxford shirt (top, formal, classic)","plum Plum suede loafers (shoes, formal, classic)",,0.75,0.6
+P098,ORIG,"mustard Mustard corduroy jacket (jacket, casual, vintage)","emerald Emerald carpenter pants (bottom, casual, streetwear)",,0.625,0.5
+P099,ORIG,"emerald Emerald silk midi skirt (bottom, formal, minimal)","emerald Emerald velvet loafers (shoes, formal, classic)",,1.0,0.45
+P100,ORIG,"rust Rust pencil skirt (bottom, formal, classic)","teal Teal leather oxford shoes (shoes, formal, classic)",,0.5,0.6
+P101,ORIG,"lilac Lilac cropped puffer (jacket, casual, streetwear)","turquoise Turquoise hawaiian shirt (top, casual, bohemian)",,0.5,0.5
+P102,ORIG,"emerald Emerald silk midi skirt (bottom, formal, minimal)","plum Plum suede loafers (shoes, formal, classic)",,0.625,0.5
+P103,ORIG,"rust Rust silk shirt (top, formal, minimal)","rust Rust leather brogues (shoes, formal, classic)",,1.0,0.45
+P104,ORIG,"turquoise Turquoise hawaiian shirt (top, casual, bohemian)","teal Teal retro trainers (shoes, casual, retro)",,0.75,0.5
+P105,ORIG,"orange Orange track pants (bottom, casual, sporty)","pink Pink platform sneakers (shoes, casual, streetwear)",,0.25,0.2
+P106,ORIG,"coral Coral poplin shirt (top, formal, classic)","emerald Emerald silk midi skirt (bottom, formal, minimal)",,0.625,0.5
+P107,ORIG,"orange Orange tailored blazer (jacket, formal, classic)","mustard Mustard silk blouse (top, formal, classic)",,0.75,0.6
+P108,ORIG,"mustard Mustard wool blazer (jacket, formal, classic)","teal Teal wool trousers (bottom, formal, classic)",,0.75,0.6
+P109,ORIG,"emerald Emerald varsity jacket (jacket, casual, retro)","coral Coral graphic tee (top, casual, streetwear)",,0.5,0.5
+P110,ORIG,"teal Teal satin blouse (top, formal, classic)","mustard Mustard pleated trousers (bottom, formal, classic)",,0.5,0.6
+P111,ORIG,"teal Teal quilted liner jacket (jacket, casual, vintage)","teal Teal oversized hoodie (top, casual, streetwear)",,1.0,0.45
+P112,ORIG,"teal Teal satin blouse (top, formal, classic)","plum Plum tailored trousers (bottom, formal, classic)",,0.625,0.6
+P113,ORIG,"teal Teal quilted liner jacket (jacket, casual, vintage)","mustard Mustard corduroy trousers (bottom, casual, vintage)",,0.75,0.6
+P114,ORIG,"rust Rust tiered maxi skirt (bottom, casual, bohemian)","rust Rust leather work boots (shoes, casual, vintage)",,1.0,0.45
+P115,ORIG,"orange Orange track pants (bottom, casual, sporty)","purple Purple high-top sneakers (shoes, casual, streetwear)",,0.375,0.2
+P116,ORIG,"mustard Mustard pleated trousers (bottom, formal, classic)","rust Rust leather brogues (shoes, formal, classic)",,0.75,0.6
+P117,ORIG,"teal Teal oversized hoodie (top, casual, streetwear)","purple Purple high-top sneakers (shoes, casual, streetwear)",,0.625,0.6
+P118,ORIG,"plum Plum tailored trousers (bottom, formal, classic)","mustard Mustard derby shoes (shoes, formal, classic)",,0.5,0.6
+P119,ORIG,"lavender Lavender satin bomber (jacket, casual, streetwear)","teal Teal oversized hoodie (top, casual, streetwear)",,0.625,0.6
+P120,ORIG,"lavender Lavender satin bomber (jacket, casual, streetwear)","silver Silver metallic mini skirt (bottom, casual, avant-garde)",,0.75,0.5
