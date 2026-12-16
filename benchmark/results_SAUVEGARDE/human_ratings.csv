@@ -1,0 +1,61 @@
+pair_id,wardrobe_id,garment_a,garment_b,human_rating,llm_score,rule_score
+P001,W2,"white White turtleneck (top, formal, minimal)","grey Grey chelsea boots (shoes, formal, minimal)",4,0.75,0.9
+P002,W5,"beige Beige jeans (bottom, casual, classic)","burgundy Burgundy desert boots (shoes, casual, classic)",3,0.5,0.85
+P003,W2,"grey Grey chinos (bottom, casual, classic)","white White canvas trainers (shoes, casual, minimal)",4,0.625,0.8
+P004,W5,"pink Pink linen shirt (top, casual, minimal)","white White sneakers (shoes, casual, sporty)",5,0.25,0.75
+P005,W5,"navy Navy oxford shirt (top, formal, classic)","navy Navy chelsea boots (shoes, formal, minimal)",5,0.625,0.8
+P006,W3,"pink Pink cable knit (top, casual, classic)","black Black cargo trousers (bottom, casual, sporty)",2,0.25,0.65
+P007,W5,"khaki Khaki wool coat (jacket, formal, classic)","beige Beige suit trousers (bottom, formal, classic)",4,0.875,0.9
+P008,W2,"olive Olive joggers (bottom, casual, sporty)","black Black desert boots (shoes, casual, classic)",4,0.625,0.65
+P009,W5,"charcoal Charcoal cargo trousers (bottom, casual, sporty)","white White sneakers (shoes, casual, sporty)",4,0.75,0.9
+P010,W5,"pink Pink oxford shirt (top, formal, classic)","brown Brown wool trousers (bottom, formal, classic)",4,0.25,0.85
+P011,W4,"grey Grey t-shirt (top, casual, sporty)","olive Olive denim skirt (bottom, casual, minimal)",5,0.375,0.75
+P012,W5,"beige Beige bomber jacket (jacket, casual, sporty)","charcoal Charcoal cargo trousers (bottom, casual, sporty)",4,0.75,0.9
+P013,W4,"red Red oxford shirt (top, formal, classic)","white White loafers (shoes, formal, classic)",4,0.0,0.85
+P014,W4,"navy Navy trench coat (jacket, formal, classic)","grey Grey pencil skirt (bottom, formal, minimal)",4,0.75,0.8
+P015,W4,"navy Navy denim skirt (bottom, casual, minimal)","grey Grey running shoes (shoes, casual, sporty)",2,0.625,0.8
+P016,W3,"camel Camel denim jacket (jacket, casual, classic)","pink Pink cable knit (top, casual, classic)",1,0.625,0.85
+P017,W3,"camel Camel denim jacket (jacket, casual, classic)","blue Blue hoodie (top, casual, sporty)",1,0.25,0.65
+P018,W4,"black Black cashmere sweater (top, formal, classic)","grey Grey derby shoes (shoes, formal, classic)",3,0.75,0.9
+P019,W4,"olive Olive puffer jacket (jacket, casual, sporty)","navy Navy denim skirt (bottom, casual, minimal)",5,0.375,0.75
+P020,W3,"blue Blue merino sweater (top, formal, minimal)","charcoal Charcoal pleated trousers (bottom, formal, minimal)",4,0.75,0.85
+P021,W5,"yellow Yellow turtleneck (top, formal, minimal)","navy Navy wool trousers (bottom, formal, classic)",1,0.5,0.75
+P022,W5,"beige Beige wool coat (jacket, formal, classic)","black Black wool trousers (bottom, formal, classic)",4,0.625,0.9
+P023,W5,"green Green wool coat (jacket, formal, classic)","beige Beige suit trousers (bottom, formal, classic)",2,0.375,0.85
+P024,W5,"beige Beige suit trousers (bottom, formal, classic)","brown Brown derby shoes (shoes, formal, classic)",5,0.75,0.9
+P025,W5,"pink Pink oxford shirt (top, formal, classic)","charcoal Charcoal wool trousers (bottom, formal, classic)",4,0.5,0.85
+P026,W2,"pink Pink flannel shirt (top, casual, classic)","navy Navy jeans (bottom, casual, classic)",5,0.25,0.85
+P027,W2,"khaki Khaki blazer (jacket, formal, classic)","olive Olive oxford shirt (top, formal, classic)",4,0.75,0.85
+P028,W5,"beige Beige wool coat (jacket, formal, classic)","pink Pink cashmere sweater (top, formal, classic)",5,0.375,0.85
+P029,W5,"camel Camel parka (jacket, casual, classic)","cream Cream linen shirt (top, casual, minimal)",4,1.0,0.8
+P030,W2,"grey Grey parka (jacket, casual, classic)","black Black t-shirt (top, casual, sporty)",5,0.875,0.7
+P031,W5,"khaki Khaki corduroy trousers (bottom, casual, classic)","black Black running shoes (shoes, casual, sporty)",5,0.375,0.7
+P032,W2,"grey Grey flannel shirt (top, casual, classic)","khaki Khaki cargo trousers (bottom, casual, sporty)",2,0.625,0.7
+P033,W3,"red Red turtleneck (top, formal, minimal)","grey Grey derby shoes (shoes, formal, classic)",4,0.375,0.75
+P034,W5,"green Green suit jacket (jacket, formal, minimal)","black Black wool trousers (bottom, formal, classic)",3,0.25,0.75
+P035,W5,"beige Beige parka (jacket, casual, classic)","navy Navy polo shirt (top, casual, classic)",5,0.75,0.9
+P036,W4,"yellow Yellow fine-knit sweater (top, formal, classic)","black Black derby shoes (shoes, formal, classic)",2,0.375,0.85
+P037,W3,"green Green puffer jacket (jacket, casual, sporty)","olive Olive joggers (bottom, casual, sporty)",5,1.0,0.6
+P038,W4,"grey Grey overcoat (jacket, formal, minimal)","olive Olive dress shirt (top, formal, classic)",4,0.625,0.75
+P039,W5,"grey Grey polo shirt (top, casual, classic)","beige Beige jeans (bottom, casual, classic)",4,0.75,0.9
+P040,W1,"navy Navy overcoat (jacket, formal, minimal)","grey Grey silk blouse (top, formal, minimal)",2,0.875,0.9
+P041,W5,"green Green suit jacket (jacket, formal, minimal)","navy Navy wool trousers (bottom, formal, classic)",2,0.5,0.75
+P042,W4,"grey Grey fine-knit sweater (top, formal, classic)","grey Grey oxford shoes (shoes, formal, classic)",5,1.0,0.9
+P043,W5,"pink Pink linen shirt (top, casual, minimal)","beige Beige jeans (bottom, casual, classic)",5,0.5,0.75
+P044,W1,"grey Grey pleated trousers (bottom, formal, minimal)","grey Grey derby shoes (shoes, formal, classic)",5,0.75,0.8
+P045,W1,"black Black flannel shirt (top, casual, classic)","navy Navy denim skirt (bottom, casual, minimal)",4,0.625,0.5
+P046,W4,"olive Olive puffer jacket (jacket, casual, sporty)","blue Blue knit sweater (top, casual, classic)",1,0.25,0.4
+P047,W5,"beige Beige blazer (jacket, formal, classic)","charcoal Charcoal wool trousers (bottom, formal, classic)",1,0.625,0.9
+P048,W5,"white White merino sweater (top, formal, minimal)","brown Brown derby shoes (shoes, formal, classic)",5,0.5,0.8
+P049,W2,"beige Beige bomber jacket (jacket, casual, sporty)","grey Grey flannel shirt (top, casual, classic)",4,0.75,0.7
+P050,W4,"khaki Khaki overcoat (jacket, formal, minimal)","blue Blue silk blouse (top, formal, minimal)",4,0.375,0.85
+P051,W3,"black Black fine-knit sweater (top, formal, classic)","charcoal Charcoal pleated trousers (bottom, formal, minimal)",3,1.0,0.8
+P052,W3,"grey Grey striped tee (top, casual, classic)","brown Brown denim skirt (bottom, casual, minimal)",4,0.375,0.8
+P053,W1,"grey Grey silk blouse (top, formal, minimal)","brown Brown suit trousers (bottom, formal, classic)",2,0.625,0.8
+P054,W2,"grey Grey fleece (jacket, casual, sporty)","pink Pink flannel shirt (top, casual, classic)",5,0.375,0.65
+P055,W5,"red Red oxford shirt (top, formal, classic)","grey Grey loafers (shoes, formal, classic)",4,0.25,0.85
+P056,W5,"camel Camel trench coat (jacket, formal, classic)","white White merino sweater (top, formal, minimal)",5,0.625,0.8
+P057,W4,"grey Grey striped tee (top, casual, classic)","navy Navy denim skirt (bottom, casual, minimal)",5,0.625,0.8
+P058,W2,"white White silk blouse (top, formal, minimal)","navy Navy pleated trousers (bottom, formal, minimal)",5,0.875,0.9
+P059,W4,"blue Blue wool trousers (bottom, formal, classic)","brown Brown loafers (shoes, formal, classic)",1,0.5,0.85
+P060,W5,"green Green wool coat (jacket, formal, classic)","pink Pink oxford shirt (top, formal, classic)",1,0.25,0.3
