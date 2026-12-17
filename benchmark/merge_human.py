@@ -48,6 +48,10 @@ def main():
     if len(ids) < 10: raise SystemExit(f'Only {len(ids)} pairs rated by everybody')
     meta = {}
     for d in data.values(): meta.update(d)
+    for name in ('human_ratings_vierge.csv', 'human_ratings_nouvelles.csv'):  # the rater copies of P061-P120 have no llm_score: read it from the pair lists
+        if (RES / name).exists():
+            for r in csv.DictReader((RES / name).open(encoding='utf8')):
+                if r['pair_id'] in meta and not meta[r['pair_id']].get('llm_score', '').strip(): meta[r['pair_id']]['llm_score'] = r.get('llm_score', '')
     mean = [statistics.fmean(float(d[i]['human_rating']) for d in data.values()) for i in ids]
     md = ['# Human ratings vs LLM scores', '', f'Raters: {", ".join(data)} ; pairs rated by all: {len(ids)}.', '']
     if len(data) > 1:
