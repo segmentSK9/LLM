@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REWEAR — trois concepts pour la refonte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f4f2;color:#141414;font:400 17px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:64px 28px 120px}
+h1{font-weight:800;font-stretch:78%;font-size:72px;line-height:.95;letter-spacing:-.03em;margin:0;max-width:14ch}
+.lead{font-size:20px;color:#4a4a46;margin:18px 0 64px;max-width:56ch}
+.opt{display:grid;grid-template-columns:8fr 4fr;gap:40px;align-items:center;margin-bottom:96px}
+.opt:nth-of-type(even){grid-template-columns:4fr 8fr}.opt:nth-of-type(even) .shots{order:2}
+.shots{position:relative;border-radius:24px;overflow:hidden}
+.shots img.d{width:100%;display:block}
+.shots img.m{position:absolute;right:16px;bottom:16px;width:20%;border-radius:14px}
+h2{font-weight:800;font-stretch:78%;font-size:48px;letter-spacing:-.03em;margin:0 0 6px;line-height:1}
+.idea{font-size:20px;font-weight:600;margin:0 0 12px}
+.opt p{margin:0 0 12px;color:#4a4a46}
+.btn{display:inline-flex;align-items:center;height:48px;padding:0 24px;border-radius:999px;background:#141414;color:#fff;text-decoration:none;font-weight:700;margin-top:8px;transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}
+.vote{background:#141414;color:#fff;border-radius:28px;padding:36px 40px}
+.vote h2{color:#fff}.vote p{color:#d6d6d2;margin:0;max-width:60ch}
+.old{margin-top:24px;color:#4a4a46;font-size:15px}
+@media (max-width:820px){.opt,.opt:nth-of-type(even){grid-template-columns:1fr;gap:20px}.opt:nth-of-type(even) .shots{order:0}h1{font-size:48px}h2{font-size:38px}.shots img.m{width:26%}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Trois concepts pour REWEAR.</h1>
+  <p class="lead">Chaque direction part d'un objet réel du vêtement et en fait toute l'interface. Mêmes cinq écrans, mêmes données. Ouvrez-les, cliquez partout (les cintres, les étiquettes, les jours, les vêtements), puis votez.</p>
+
+  <section class="opt">
+    <div class="shots"><img class="d" src="1-portant/apercu-desktop.jpg" alt="Portant : la semaine suspendue sur une tringle"><img class="m" src="1-portant/apercu-mobile.jpg" alt="Portant sur téléphone"></div>
+    <div><h2>1. Portant</h2><p class="idea">La semaine est une penderie.</p>
+      <p>Chaque jour planifié pend à son cintre avec une étiquette kraft (jour, température, dress code) ; les chaussures attendent sur l'étagère. Cliquez un cintre pour voir le détail du jour. La garde-robe est le placard complet, tringle par tringle ; les trous de l'étiquette comptent les ports avant la lessive.</p>
+      <p>Chaleureux, artisanal. Fraunces + DM Sans.</p>
+      <a class="btn" href="1-portant/index.html">Ouvrir Portant</a></div>
+  </section>
+
+  <section class="opt">
+    <div class="shots"><img class="d" src="2-etiquette/apercu-desktop.jpg" alt="Étiquette : chaque tenue est une étiquette cousue"><img class="m" src="2-etiquette/apercu-mobile.jpg" alt="Étiquette sur téléphone"></div>
+    <div><h2>2. Étiquette</h2><p class="idea">Chaque tenue est une étiquette cousue.</p>
+      <p>Comme une étiquette d'entretien : composition, symboles (le bac de lavage affiche les ports restants, les points du fer la chaleur, le cercle le dress code) et un tampon « Inspected · 0 faults » du validateur. Cliquez une étiquette pour la retourner et voir les vêtements. L'assistant devient un comptoir de pressing avec ticket numéroté.</p>
+      <p>Graphique, mode, très affirmé. Archivo en largeur variable.</p>
+      <a class="btn" href="2-etiquette/index.html">Ouvrir Étiquette</a></div>
+  </section>
+
+  <section class="opt">
+    <div class="shots"><img class="d" src="3-cabine/apercu-desktop.jpg" alt="Cabine : un mannequin habillé, la pièce prend la couleur de la température"><img class="m" src="3-cabine/apercu-mobile.jpg" alt="Cabine sur téléphone"></div>
+    <div><h2>3. Cabine</h2><p class="idea">Une cabine d'essayage qui prend la couleur du temps.</p>
+      <p>Un mannequin porte la tenue du jour ; toute la page devient bleu givre, bleu froid, sauge ou sable selon la température ressentie. Choisissez un jour et la pièce change. Dans la garde-robe, habillez le mannequin vous-même : REWEAR dit si le dress code et la chaleur tiennent.</p>
+      <p>Ludique, coloré, grand public. Bricolage Grotesque.</p>
+      <a class="btn" href="3-cabine/index.html">Ouvrir Cabine</a></div>
+  </section>
+
+  <div class="vote"><h2>Votre choix</h2><p>Donnez le numéro retenu et, si vous voulez, une idée à reprendre d'un autre concept (par exemple « 3, avec les symboles d'entretien de la 2 »). La refonte complète de l'app partira de là.</p></div>
+  <p class="old">La première série (Atelier, Vestiaire, Nocturne) reste dans <code>archive-v1/</code>.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REWEAR — Étiquette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* Étiquette — every outfit is a sewn-in label. The day's label reads like a care label: composition,
+   care symbols (wears left in the wash tub, warmth as iron dots, dress code in the circle) and an inspection
+   stamp from the validator. Click a label to turn it over and see the clothes. One family: Archivo, using its width axis. */
+:root{
+  --ground:#d9d7d2; --satin:#f7f7f5; --fold:#e7e6e2; --woven:#161616; --ink:#161616; --muted:#5a5853;
+  --thread:#c8102e; --ribbon:#2b2b2b;
+  --font:"Archivo",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 16px/1.5 var(--font)}
+.num{font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--thread);outline-offset:3px}
+.wide{font-stretch:125%}.narrow{font-stretch:68%}
+
+header{max-width:1240px;margin:0 auto;padding:22px 32px;display:flex;align-items:center;gap:34px}
+.brand{background:var(--woven);color:#fff;text-decoration:none;font-weight:800;font-stretch:125%;font-size:18px;letter-spacing:.06em;padding:10px 26px;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%)}
+header nav{display:flex;gap:24px}
+header nav a{text-decoration:none;font-weight:600;font-stretch:90%;color:var(--muted);transition:color .15s}
+header nav a:hover,header nav a[aria-current]{color:var(--ink)}
+header nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--thread);text-decoration-thickness:3px;text-underline-offset:8px}
+.menu{display:none}
+main{max-width:1240px;margin:0 auto;padding:28px 32px 140px}
+
+h1{font-weight:800;font-stretch:62%;font-size:112px;line-height:.9;letter-spacing:-.01em;margin:0;text-transform:uppercase}
+.lede{font-size:19px;margin:18px 0 0;max-width:44ch}
+.top{display:grid;grid-template-columns:6fr 6fr;gap:40px;align-items:end;margin-bottom:44px}
+.sizes{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap}
+.size{background:var(--woven);color:#fff;padding:14px 16px 12px;min-width:118px;text-align:center}
+.size b{display:block;font-weight:800;font-stretch:62%;font-size:44px;line-height:1}
+.size span{display:block;font-size:13px;font-stretch:90%;margin-top:4px}
+.size.light{background:var(--satin);color:var(--ink)}
+
+.btn{height:46px;padding:0 24px;border:0;background:var(--woven);color:#fff;font-weight:700;font-stretch:110%;cursor:pointer;white-space:nowrap;transition:transform .1s,background .15s}
+.btn:hover{background:#333}.btn:active{transform:scale(.97)}
+.btn.red{background:var(--thread)}.btn.red:hover{background:#a50d26}
+.btn.line{background:var(--satin);color:var(--ink)}.btn.line:hover{background:#fff}
+.btn.sm{height:36px;padding:0 14px;font-size:14px}
+
+/* The labels */
+.labels{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-items:start}
+.lab{perspective:1400px;background:none;border:0;padding:0;text-align:left;cursor:pointer;display:block;width:100%}
+.lab .in{position:relative;transition:transform .7s cubic-bezier(.3,.9,.3,1);transform-style:preserve-3d;min-height:500px}
+.lab.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;background:var(--satin);padding:38px 28px 40px;display:flex;flex-direction:column;gap:16px}
+.face.back{transform:rotateY(180deg)}
+.face::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:var(--fold);border-bottom:2px dashed var(--thread)}
+.lab:hover .in{transform:translateY(-4px)}.lab.flip:hover .in{transform:rotateY(180deg) translateY(-4px)}
+.lab.dark .face{background:var(--woven);color:#fff}
+.lab.dark .face::before{background:#2a2a2a}
+.when{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-stretch:115%;font-size:15px;letter-spacing:.04em}
+.when span{font-weight:500;letter-spacing:0;font-stretch:100%}
+.deg{font-weight:800;font-stretch:62%;font-size:120px;line-height:.85;letter-spacing:-.02em}
+.made{font-size:14px;font-stretch:90%;margin-top:-6px}
+.comp{list-style:none;margin:0;padding:0;font-size:17px;line-height:1.35}
+.comp li{display:flex;gap:10px;align-items:center;padding:4px 0}
+.comp i{width:12px;height:12px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.lab.dark .comp i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.cares{display:flex;gap:14px;align-items:center;margin-top:auto}
+.care{height:30px;width:auto}
+.stamp{align-self:flex-start;color:var(--thread);font-weight:800;font-stretch:110%;font-size:13px;letter-spacing:.04em;padding:6px 12px;box-shadow:inset 0 0 0 2.5px var(--thread);transform:rotate(-4deg);border-radius:4px}
+.lab.dark .stamp{color:#ff6b80;box-shadow:inset 0 0 0 2.5px #ff6b80}
+.turn{font-size:13px;font-stretch:90%;opacity:.7}
+.back .pic{flex:1;display:grid;place-items:center;background:#f0ede6;padding:16px;margin-top:6px}
+.lab.dark .back .pic{background:#262626}
+.back .pic svg{width:100%;max-height:320px}
+.back .acts{display:flex;gap:8px;flex-wrap:wrap}
+
+/* The ribbon of the rest of the week */
+.ribbon{display:flex;background:var(--ribbon);color:#fff;margin:44px 0 0;overflow-x:auto}
+.ribbon div{flex:1 0 140px;padding:16px 20px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ribbon div+div{box-shadow:inset 2px 0 0 #444}
+.ribbon b{font-weight:800;font-stretch:62%;font-size:34px}
+.ribbon span{font-weight:600;font-stretch:110%;font-size:13px;letter-spacing:.04em}
+.ribbon small{display:block;font-size:12px;opacity:.75;letter-spacing:0;font-weight:400}
+.ribbon div.on{background:var(--thread)}
+
+.settings{display:grid;grid-template-columns:3fr 4fr 5fr;gap:24px;align-items:end;background:var(--satin);padding:24px 28px;margin-top:28px}
+label.f{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600;font-stretch:90%}
+.input,select{height:44px;border:0;background:var(--fold);padding:0 14px;font-size:15px}
+.seg{display:flex;gap:4px}
+.seg button{flex:1;height:44px;border:0;background:var(--fold);font-weight:700;cursor:pointer;transition:background .15s}
+.seg button:hover{background:#ddd8cf}
+.seg button[aria-pressed="true"]{background:var(--woven);color:#fff}
+
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin:80px 0 24px}
+.sec h2{font-weight:800;font-stretch:62%;font-size:56px;line-height:.95;text-transform:uppercase;margin:0}
+.sec p{margin:0;max-width:44ch}
+
+/* Wardrobe: small labels */
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.ml{background:var(--satin);padding:32px 20px 20px;position:relative;cursor:pointer;transition:transform .15s}
+.ml:hover{transform:translateY(-3px) rotate(-.6deg)}
+.ml::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:var(--fold);border-bottom:2px dashed var(--thread)}
+.ml.f{background:var(--woven);color:#fff}.ml.f::before{background:#2a2a2a}
+.ml .pic{height:100px;display:grid;place-items:center;margin-bottom:12px}
+.ml .pic svg{height:100%;width:auto}
+.ml h3{font-weight:800;font-stretch:75%;font-size:26px;line-height:1;margin:0;text-transform:uppercase}
+.ml p{margin:6px 0 14px;font-size:14px;opacity:.8}
+.ml .cares .care{height:24px}
+.filters{display:flex;gap:4px;margin-bottom:22px;flex-wrap:wrap}
+.filters button{height:40px;padding:0 18px;border:0;background:var(--satin);font-weight:700;font-stretch:110%;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--woven);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px;align-items:start}
+.panel{background:var(--satin);padding:28px}
+.panel h3{font-weight:800;font-stretch:75%;font-size:30px;text-transform:uppercase;margin:0 0 8px;line-height:1}
+.big{font-weight:800;font-stretch:62%;font-size:96px;line-height:.9}
+.bar{height:14px;background:var(--fold);margin:14px 0}
+.bar i{display:block;height:100%;background:var(--thread)}
+.pref{display:flex;align-items:center;gap:14px;padding:12px 0}
+.pref+.pref{box-shadow:inset 0 2px 0 var(--fold)}
+.pref b{font-weight:800;font-stretch:75%;font-size:24px;width:52px}
+.pref .btn{margin-left:auto}
+
+/* Assistant: a pressing ticket */
+.ticket{display:grid;grid-template-columns:3fr 9fr;background:var(--satin);max-width:980px}
+.stub{background:var(--thread);color:#fff;padding:26px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;position:relative}
+.stub::after{content:"";position:absolute;right:-4px;top:0;bottom:0;border-right:8px dotted var(--satin)}
+.stub b{font-weight:800;font-stretch:62%;font-size:64px;line-height:.9}
+.stub span{font-weight:600;font-stretch:110%;font-size:13px;letter-spacing:.04em}
+.ticket .body{padding:26px 30px}
+.ticket label{font-weight:700;font-stretch:110%;font-size:13px;letter-spacing:.04em}
+.ticket textarea{display:block;width:100%;border:0;background:transparent;resize:none;font-weight:600;font-stretch:80%;font-size:34px;line-height:1.15;margin:10px 0 18px;padding:0;min-height:120px}
+.ticket textarea:focus-visible{outline:none}
+.ticket:focus-within{box-shadow:0 0 0 3px var(--woven)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{height:36px;padding:0 14px;border:0;background:var(--fold);font-weight:600;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--woven);color:#fff}
+.lines{background:var(--satin);max-width:980px}
+.lines div{display:grid;grid-template-columns:160px 1fr 1fr 1.4fr;gap:16px;padding:16px 28px;align-items:baseline}
+.lines div+div{box-shadow:inset 0 2px 0 var(--fold)}
+.lines div.h{font-weight:700;font-stretch:110%;font-size:12px;letter-spacing:.04em;padding-bottom:8px}
+.lines b{font-weight:800;font-stretch:75%;font-size:22px}
+.said{font-weight:500;font-stretch:90%;font-size:22px;line-height:1.4;margin:0;max-width:46ch}
+details{margin-top:16px}summary{cursor:pointer;font-weight:600}
+pre{font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;background:var(--fold);padding:16px}
+
+/* History: a receipt */
+.receipt{background:var(--satin);max-width:520px;padding:32px 32px 40px;clip-path:polygon(0 0,100% 0,100% 96%,95% 100%,90% 96%,85% 100%,80% 96%,75% 100%,70% 96%,65% 100%,60% 96%,55% 100%,50% 96%,45% 100%,40% 96%,35% 100%,30% 96%,25% 100%,20% 96%,15% 100%,10% 96%,5% 100%,0 96%)}
+.receipt h3{font-weight:800;font-stretch:75%;font-size:30px;margin:0;text-transform:uppercase}
+.receipt .l{display:flex;justify-content:space-between;padding:8px 0;font-size:16px}
+.receipt .l+.l{box-shadow:inset 0 2px 0 var(--fold)}
+.receipt .tot{font-weight:800;font-stretch:75%;font-size:22px;margin-top:10px}
+.hist{display:grid;grid-template-columns:5fr 7fr;gap:28px;align-items:start}
+.wait{display:flex;flex-wrap:wrap;gap:8px}
+.wait span{background:var(--woven);color:#fff;font-weight:700;font-stretch:90%;padding:8px 14px;font-size:14px}
+
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.how article{background:var(--satin);padding:40px 26px 28px;position:relative}
+.how article::before{content:"";position:absolute;left:0;right:0;top:0;height:18px;background:var(--fold);border-bottom:2px dashed var(--thread)}
+.how article:nth-child(2),.how article:nth-child(4){background:var(--woven);color:#fff}
+.how article:nth-child(2)::before,.how article:nth-child(4)::before{background:#2a2a2a}
+.how h2{font-weight:800;font-stretch:62%;font-size:54px;line-height:.9;text-transform:uppercase;margin:0}
+.how h3{font-size:16px;font-weight:700;margin:8px 0 12px}
+.how p{margin:0;font-size:15px}
+
+@media (max-width:1000px){
+  h1{font-size:84px}
+  .top,.two,.hist{grid-template-columns:1fr}.sizes{justify-content:flex-start}
+  .labels{grid-template-columns:repeat(3,300px);overflow-x:auto;padding-bottom:12px}
+  .mini{grid-template-columns:repeat(3,1fr)}
+  .how{grid-template-columns:1fr 1fr}
+  .settings{grid-template-columns:1fr 1fr}.settings>:last-child{grid-column:span 2}
+}
+@media (max-width:640px){
+  header{padding:16px;gap:12px}header nav{display:none}.menu{display:inline-flex;align-items:center;margin-left:auto}
+  header nav.open{display:flex;flex-direction:column;position:absolute;top:70px;left:16px;right:16px;background:var(--satin);padding:16px 20px;z-index:20;box-shadow:0 16px 40px rgba(0,0,0,.18)}
+  main{padding:12px 16px 100px}
+  h1{font-size:64px}.lede{font-size:17px}
+  .size{min-width:96px}.size b{font-size:36px}
+  .labels{grid-template-columns:repeat(3,82vw);scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 12px}
+  .lab{scroll-snap-align:center}
+  .settings{grid-template-columns:1fr}.settings>:last-child{grid-column:auto}
+  .sec{flex-direction:column;margin-top:60px}.sec h2{font-size:42px}
+  .mini{grid-template-columns:1fr 1fr;gap:12px}.ml h3{font-size:20px}
+  .ticket{grid-template-columns:1fr}.stub::after{display:none}.ticket textarea{font-size:26px}
+  .lines div{grid-template-columns:1fr 1fr;padding:14px 18px}.lines div.h{display:none}
+  .how{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#week">REWEAR</a>
+  <nav id="nav" aria-label="Main"><a data-nav href="#week">This week</a><a data-nav href="#assistant">Pressing desk</a><a data-nav href="#wardrobe">Wardrobe</a><a data-nav href="#history">Receipts</a><a data-nav href="#how">How it works</a></nav>
+  <button class="btn line sm menu" aria-expanded="false" aria-controls="nav" onclick="const n=document.getElementById('nav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">Menu</button>
+</header>
+<main id="app"></main>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/garments.js"></script>
+<script src="../shared/art.js"></script>
+<script>
+const {index,fmt,LABELS,WARMTH,ORDER,stats,forecast,plan,ai,wardrobe,prefs,compat,history,neverWorn}=RW;
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const listOf=items=>ORDER.filter(c=>items[c]).map(c=>index[items[c]]);
+const fcOf=d=>forecast.find(f=>f.date===d);
+const D3=iso=>fmt.weekday(iso).slice(0,3).toUpperCase()+' '+iso.slice(8)+' DEC';
+const cares=(ps,formality,warmth)=>{const minLeft=Math.min(...ps.map(x=>x.remaining));
+  return `<div class="cares">${Art.care.tub(minLeft)}${Art.care.iron(warmth)}${Art.care.circle(formality==='formal'?'F':'C')}${Art.care.hang()}</div>`};
+
+function label(p,i,opts={}){const ps=listOf(p.items), f=p.feels!==undefined?{feels:p.feels}:(fcOf(p.date)||{feels:'–'}), today=p.date===RW.today, dark=p.formality==='formal';
+  const stroke=dark?'#bdbab4':'#45433f';
+  return `<button class="lab ${dark?'dark':''}" aria-pressed="false" aria-label="${fmt.long(p.date)} label, turn over to see the outfit">
+    <div class="in">
+      <div class="face front">
+        <div class="when"><b>${D3(p.date)}</b><span>${today?'Today':cap(p.formality)}</span></div>
+        <div class="deg num">${typeof f.feels==='number'?f.feels+'°':'—'}</div>
+        <div class="made">Made for ${typeof f.feels==='number'?fmt.deg(f.feels):'the day'} · ${cap(p.formality)} · ${WARMTH[p.warmth].toLowerCase()} warmth</div>
+        <ul class="comp">${ps.map(x=>`<li><i style="background:${Garments.COLORS[x.color]}"></i>${x.name}</li>`).join('')}</ul>
+        <span class="stamp">INSPECTED · 0 FAULTS</span>
+        ${cares(ps,p.formality,p.warmth)}
+        <span class="turn">Turn over to see it</span>
+      </div>
+      <div class="face back">
+        <div class="when"><b>${D3(p.date)}</b><span>${cap(p.formality)}</span></div>
+        <div class="pic">${Garments.look(ps,stroke,fmt.weekday(p.date)+' outfit laid out')}</div>
+        <div class="acts">${today&&!opts.noRecord?'<span class="btn red" role="button" tabindex="0">I wore this today</span>':''}<span class="btn line sm" role="button" tabindex="0">Love it</span><span class="btn line sm" role="button" tabindex="0">Not for me…</span></div>
+      </div>
+    </div></button>`}
+
+const t0=forecast[0];
+const week=`<section data-page="week">
+  <div class="top"><div><h1>Made for 2&nbsp;°C.</h1><p class="lede">Three outfits for Lyon, planned together and inspected before they reach you. Turn a label over to see the clothes.</p></div>
+    <div class="sizes"><div class="size"><b class="num">${stats.clean}/${stats.total}</b><span>ready to wear</span></div><div class="size light"><b class="num">${stats.dueWash}</b><span>due for the wash</span></div><div class="size light"><b class="num">${stats.neverWorn}</b><span>never worn</span></div></div></div>
+  <div class="labels" id="labels">${plan.map((p,i)=>label(p,i)).join('')}</div>
+  <div class="ribbon" aria-label="The rest of the week">${forecast.map((f,i)=>`<div class="${i<plan.length?'on':''}"><span>${fmt.weekday(f.date).slice(0,3).toUpperCase()} ${f.date.slice(8)}<small>${i<plan.length?'labelled':'not planned'} · rain ${f.rain}%</small></span><b class="num">${f.feels}°</b></div>`).join('')}</div>
+  <div class="settings">
+    <label class="f">City<input class="input" value="Lyon"></label>
+    <div class="f" style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600">Days to label<div class="seg" data-seg role="group" aria-label="Days to plan">${[1,2,3,5,7].map(n=>`<button aria-pressed="${n===3}">${n}</button>`).join('')}</div></div>
+    <label class="f">Leave out<input class="input" placeholder="Garments to skip this time"></label>
+  </div>
+</section>`;
+
+const assistant=`<section data-page="assistant">
+  <div class="top"><div><h1>Pressing desk.</h1><p class="lede">Hand in your request in plain words. A local model writes the ticket, the solver does the work, the validator inspects.</p></div></div>
+  <form class="ticket" onsubmit="return false"><div class="stub"><span>TICKET</span><b class="num">N° 0417</b><span>${fmt.short(RW.today).toUpperCase()} · LYON</span></div>
+    <div class="body"><label for="q">YOUR REQUEST · 1 TO 7 DAYS</label><textarea id="q" rows="3">${ai.query}</textarea>
+      <div class="row" style="justify-content:space-between"><div class="row" data-seg role="group" aria-label="Start from an example">${ai.examples.map((e,i)=>`<button type="button" class="chip" aria-pressed="${i===0}">${e}</button>`).join('')}</div><button class="btn red">Hand it in</button></div></div></form>
+  <div class="sec"><h2>Written on the ticket</h2><p>Check it against your words. ${ai.constraints.join(' · ')}.</p></div>
+  <div class="lines"><div class="h"><span>DAY</span><span>DRESS CODE</span><span>WARMTH</span><span>SOURCE</span></div>
+    ${ai.days.map(d=>`<div><b>${D3(d.date)}</b><span>${cap(d.formality)}</span><span>${WARMTH[d.warmth]}</span><span>${d.source}</span></div>`).join('')}</div>
+  <div class="sec"><h2>Ready for collection</h2><p class="num">${ai.calls} model call · ${ai.seconds.toFixed(1)} s · every rule inspected. <a href="#">Download the plan (JSON)</a></p></div>
+  <div class="labels">${ai.days.map((d,i)=>label(d,i,{noRecord:true})).join('')}</div>
+  <div class="two"><div class="panel"><h3>What the model said</h3><p style="margin:0">Unverified words. The inspected labels above are what counts.</p></div>
+    <div class="panel"><p class="said">${ai.answer}</p><details><summary>Research details · constraints, trace, verification</summary><pre>{"days":[{"day":"Tuesday","formality":"formal","min_warmth":2},{"day":"Wednesday","formality":"casual","min_warmth":3},{"day":"Thursday","formality":"casual","min_warmth":2}],"avoid_same_bottom_consecutive_days":true}
+verification: {"valid":true,"violations":[]}</pre></details></div></div>
+</section>`;
+
+const wardrobePage=`<section data-page="wardrobe">
+  <div class="top"><div><h1>Wardrobe.</h1><p class="lede num">${stats.total} labels. Black for formal, white for casual. The number in the wash tub is how many wears are left.</p></div>
+    <div class="sizes"><button class="btn line">Laundry done</button><button class="btn">Add a garment</button></div></div>
+  <div class="filters" data-seg="#mini" role="group" aria-label="Show">${[['all','All'],['jacket','Outerwear'],['top','Tops'],['bottom','Trousers'],['shoes','Shoes']].map(([k,t],i)=>`<button data-filter="${k}" aria-pressed="${i===0}">${t}</button>`).join('')}</div>
+  <div class="mini" id="mini">${wardrobe.map(x=>{const f=x.formality==='formal';return `<article class="ml ${f?'f':''}" data-cat="${x.category}" tabindex="0">
+    <div class="pic">${Garments.garment(x,f?'#bdbab4':'#45433f')}</div><h3>${x.name}</h3><p>${LABELS[x.category]} · worn ${x.wear_count}×</p>
+    <div class="cares">${Art.care.tub(x.remaining)}${Art.care.iron(x.warmth)}${Art.care.circle(f?'F':'C')}</div></article>`}).join('')}</div>
+  <div class="two">
+    <div class="panel"><h3>Pairs that match</h3><div class="big num">${Math.round(compat.share*100)}%</div><div class="bar"><i style="width:${compat.share*100}%"></i></div>
+      <p class="num" style="margin:0 0 16px">${compat.rated} of ${compat.pairs} pairs rated by the local model, both ways round. The rest follow colour rules.</p><button class="btn">Rate the other ${compat.pairs-compat.rated}</button></div>
+    <div class="panel"><h3>Learned from you</h3><p style="margin:0 0 8px">Soft preferences. They never break a rule.</p>
+      ${prefs.map(p=>`<div class="pref"><b class="num" style="color:${p.weight>0?'#2e7d32':'var(--thread)'}">${p.weight>0?'+':'−'}${Math.abs(p.weight).toFixed(1)}</b><span>${p.text}</span><button class="btn line sm">Forget</button></div>`).join('')}</div>
+  </div>
+</section>`;
+
+const h=history[0];
+const historyPage=`<section data-page="history">
+  <div class="top"><div><h1>Receipts.</h1><p class="lede num">${history.length} day recorded. ${neverWorn.length} of ${wardrobe.length} pieces have never left the wardrobe.</p></div></div>
+  <div class="hist">
+    <div class="receipt"><h3>${fmt.long(h.date)}</h3><p style="margin:4px 0 14px">Worn and recorded</p>
+      ${h.items.map(i=>`<div class="l"><span>${index[i].name}</span><span class="num">1 wear</span></div>`).join('')}
+      <div class="l tot"><span>Total</span><span class="num">${h.items.length} pieces</span></div></div>
+    <div class="panel"><h3>Never worn</h3><p class="num">${neverWorn.length} pieces. The planner rotates them in first.</p><div class="wait">${neverWorn.map(x=>`<span>${x.name}</span>`).join('')}</div></div>
+  </div>
+</section>`;
+
+const howPage=`<section data-page="how">
+  <div class="top"><div><h1>How it works.</h1><p class="lede">A model reads, a solver chooses, a validator inspects. Nothing uninspected gets a label.</p></div></div>
+  <div class="how">${RW.how.map(([a,b,c])=>`<article><h2>${a}</h2><h3>${b}</h3><p>${c}</p></article>`).join('')}</div>
+</section>`;
+
+document.getElementById('app').innerHTML=week+assistant+wardrobePage+historyPage+howPage;
+document.addEventListener('click',e=>{const l=e.target.closest('.lab');if(!l||e.target.closest('.acts'))return;
+  l.classList.toggle('flip');l.setAttribute('aria-pressed',l.classList.contains('flip'));});
+</script>
+<script src="../shared/router.js"></script>
+</body>
+</html>

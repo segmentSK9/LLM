@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REWEAR — trois directions pour la refonte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ground:#fff;--panel:#f3f3f1;--text:#111;--muted:#5c5c58}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--text);font:400 16px/1.55 "Instrument Sans",system-ui,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:64px 24px 120px}
+h1{font-size:40px;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+.lead{font-size:18px;color:var(--muted);margin:14px 0 56px;max-width:60ch}
+.opt{display:grid;grid-template-columns:7fr 5fr;gap:40px;align-items:center;padding:40px 0}
+.opt+.opt{margin-top:40px}
+.shots{position:relative}
+.shots img.d{width:100%;display:block;border-radius:10px;background:var(--panel)}
+.shots img.m{position:absolute;right:-12px;bottom:-24px;width:22%;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+h2{font-size:30px;font-weight:600;margin:0 0 8px;letter-spacing:-.01em}
+.opt p{margin:0 0 12px}
+.opt ul{margin:0 0 20px;padding-left:18px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;height:44px;padding:0 22px;border-radius:999px;background:var(--text);color:#fff;text-decoration:none;font-weight:500;transition:background .15s}
+.btn:hover{background:#333}
+.vote{background:var(--panel);border-radius:16px;padding:28px 32px;margin-top:80px}
+.vote h2{font-size:22px}
+@media (max-width:800px){.opt{grid-template-columns:1fr;gap:28px}h1{font-size:30px}.shots img.m{width:28%;right:0}}
+</style>
+</head>
+<body>
+<main>
+  <h1>REWEAR : trois directions pour la refonte</h1>
+  <p class="lead">Les mêmes cinq écrans (Cette semaine, Assistant, Garde-robe, Historique, Fonctionnement) et les mêmes données, dans trois styles. Ouvrez chacun, cliquez dans la navigation, puis votez pour une direction.</p>
+
+  <section class="opt">
+    <div class="shots"><img class="d" src="1-atelier/apercu-desktop.jpg" alt="Atelier, écran Cette semaine sur ordinateur"><img class="m" src="1-atelier/apercu-mobile.jpg" alt="Atelier sur téléphone"></div>
+    <div><h2>1. Atelier</h2>
+      <p>Un registre : fond pierre, encre noire, aucune couleur dans l'interface. Les vêtements sont la seule couleur à l'écran ; un seul bleu marque aujourd'hui.</p>
+      <ul><li>Barre d'icônes à gauche, barre en bas sur téléphone</li><li>Typo Geist, chiffres tabulaires, cartes à filets fins</li><li>Pour : sérieux, scientifique, très lisible pour un jury</li></ul>
+      <a class="btn" href="1-atelier/index.html">Ouvrir Atelier</a></div>
+  </section>
+
+  <section class="opt">
+    <div class="shots"><img class="d" src="2-vestiaire/apercu-desktop.jpg" alt="Vestiaire, écran Cette semaine sur ordinateur"><img class="m" src="2-vestiaire/apercu-mobile.jpg" alt="Vestiaire sur téléphone"></div>
+    <div><h2>2. Vestiaire</h2>
+      <p>Un magazine : salutation en serif, panneaux sauge arrondis, la tenue du jour en grand comme un lookbook et les jours suivants à côté.</p>
+      <ul><li>Navigation en haut, garde-robe rangée par catégorie, calendrier du mois</li><li>Typo Instrument Serif + Instrument Sans (déjà dans l'app actuelle)</li><li>Pour : chaleureux, « produit grand public », donne envie</li></ul>
+      <a class="btn" href="2-vestiaire/index.html">Ouvrir Vestiaire</a></div>
+  </section>
+
+  <section class="opt">
+    <div class="shots"><img class="d" src="3-nocturne/apercu-desktop.jpg" alt="Nocturne, écran Cette semaine sur ordinateur"><img class="m" src="3-nocturne/apercu-mobile.jpg" alt="Nocturne sur téléphone"></div>
+    <div><h2>3. Nocturne</h2>
+      <p>Une scène : noir chaud, la tenue du jour sur un grand plateau, la semaine en frise de sept jours. Un seul bleu ciel, pris de la météo, pour les données.</p>
+      <ul><li>Assistant en fil de conversation avec les étapes Compilé → Résolu → Vérifié</li><li>Typo Inter, boutons blancs en pastille, aucune bordure</li><li>Pour : premium, mode, très « démo »</li></ul>
+      <a class="btn" href="3-nocturne/index.html">Ouvrir Nocturne</a></div>
+  </section>
+
+  <div class="vote"><h2>Comment choisir</h2>
+    <p>Dites le numéro retenu (1, 2 ou 3) et ce que vous voulez reprendre d'une autre direction, par exemple « 2, avec la frise de sept jours de la 3 ». La refonte complète de l'app Streamlit partira de ce choix.</p></div>
+</main>
+</body>
+</html>

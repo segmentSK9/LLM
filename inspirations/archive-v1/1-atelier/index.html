@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REWEAR — Atelier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* Atelier — achromatic ledger on a stone ground.
+   The chrome holds no colour: the garments are the only colour on screen, and the one chart hue marks today.
+   Grid: canvas max 1184px; 12 columns of 76px with 16px gutters (12*76 + 11*16 = 1088) + 2*48 padding = 1184. */
+:root{
+  --ground:#f4f3f1; --surface:#ffffff; --raised:#ecebe8; --border:#e4e2de; --rule:#efedea; --control:#d4d2ce;
+  --text:#0a0a0a; --muted:#6b6966; --accent:#141414; --today:#1d5fbf;
+  --positive:#2e7d32; --negative:#c4242a;
+  --pill-ok-bg:#dcfae5; --pill-ok:#04250e; --pill-warn-bg:#fffbeb; --pill-warn:#92400e; --pill-n-bg:#ecebe8; --pill-n:#3d3d3d; --pill-bad-bg:#ffedea; --pill-bad:#831c1e;
+  --r-card:8px; --r-control:6px; --gap:16px; --pad:24px;
+  --font:"Geist",Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--text);font:400 14px/1.5 var(--font);font-feature-settings:"ss01"}
+.num,td.n,.kpi b{font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--today);outline-offset:2px}
+
+/* Shell: icon rail on the ground */
+.rail{position:fixed;inset:0 auto 0 0;width:56px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0;border-right:1px solid var(--border);background:var(--ground);z-index:5}
+.mark{width:32px;height:32px;border-radius:var(--r-control);background:var(--text);color:#fff;display:grid;place-items:center;margin-bottom:22px;text-decoration:none}
+.mark svg{width:18px;height:18px}
+.rail a[data-nav]{position:relative;width:40px;height:40px;display:grid;place-items:center;border-radius:var(--r-control);color:var(--muted);text-decoration:none;transition:background .15s,color .15s}
+.rail a[data-nav] svg{width:18px;height:18px}
+.rail a[data-nav]:hover{background:var(--raised);color:var(--text)}
+.rail a[aria-current]{background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+.rail a[data-nav] span{position:absolute;left:48px;white-space:nowrap;background:var(--text);color:#fff;font-size:12px;padding:4px 8px;border-radius:4px;opacity:0;pointer-events:none;transform:translateX(-4px);transition:.15s}
+.rail a[data-nav]:hover span,.rail a[data-nav]:focus-visible span{opacity:1;transform:none}
+.rail .foot{margin-top:auto}
+
+main{margin-left:56px;padding:40px 48px 96px}
+.canvas{max-width:1088px;margin:0 auto}
+
+/* Title row */
+.title{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:32px}
+.title h1{font-size:28px;font-weight:500;letter-spacing:-.02em;line-height:1.15;margin:0}
+.title p{margin:6px 0 0;color:var(--muted);font-size:15px}
+.title p b{color:var(--text);font-weight:500}
+.btn{height:36px;padding:0 16px;border-radius:var(--r-control);border:0;background:var(--accent);color:#fff;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:transform .1s,background .15s}
+.btn:hover{background:#2b2b2b}.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--raised);color:var(--text)}.btn.ghost:hover{background:#e2e0dc}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{height:30px;padding:0 12px;font-size:13px}
+
+/* Ledger: KPIs as type in one divided card */
+.ledger{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);margin-bottom:var(--gap)}
+.kpi{padding:18px 20px}
+.kpi+.kpi{border-left:1px solid var(--rule)}
+.kpi span{display:block;color:var(--muted);font-size:13px}
+.kpi b{display:block;font-weight:400;font-size:30px;letter-spacing:-.02em;line-height:1.2;margin-top:8px}
+.kpi b small{font-size:15px;color:var(--muted);margin-left:2px}
+.kpi em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:2px}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card)}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;border-bottom:1px solid var(--rule)}
+.card-h h2,.card-h h3{font-size:16px;font-weight:500;margin:0;letter-spacing:-.01em}
+.card-h .aside{color:var(--muted);font-size:13px}
+
+/* Controls */
+.controls{display:grid;grid-template-columns:3fr 4fr 5fr;gap:var(--gap);padding:16px 20px;border-bottom:1px solid var(--rule)}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}
+.input,select{height:36px;border:1px solid var(--control);border-radius:var(--r-control);background:var(--surface);padding:0 10px;font-size:14px;color:var(--text)}
+select{appearance:none;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b6966' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 10px center;padding-right:28px}
+.input:hover,select:hover{border-color:#b8b5b0}
+.seg{display:flex;background:var(--raised);border-radius:var(--r-control);padding:3px;gap:2px;height:36px}
+.seg button{flex:1;border:0;background:transparent;border-radius:4px;font-size:13px;color:var(--muted);cursor:pointer;padding:0 8px;transition:background .15s,color .15s}
+.seg button:hover{color:var(--text)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tags{display:flex;align-items:center;gap:6px;min-height:36px;border:1px solid var(--control);border-radius:var(--r-control);padding:0 6px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--raised);border-radius:4px;padding:2px 8px;font-size:13px}
+.tags .ph{color:var(--muted);font-size:13px;padding-left:4px}
+
+/* Verification line */
+.verified{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 20px;border-bottom:1px solid var(--rule);font-size:13px}
+.verified p{margin:0;display:flex;align-items:center;gap:8px}
+.verified .dot{width:8px;height:8px;border-radius:50%;background:var(--positive);flex:none}
+.switch{display:inline-flex;align-items:center;gap:10px;background:none;border:0;cursor:pointer;font-size:13px;color:var(--text);padding:0}
+.switch i{width:30px;height:18px;border-radius:9px;background:var(--control);position:relative;transition:background .15s}
+.switch i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch[aria-checked="true"] i{background:var(--text)}
+.switch[aria-checked="true"] i::after{transform:translateX(12px)}
+
+/* The plan: day columns */
+.days{display:grid;grid-template-columns:repeat(3,1fr)}
+.day{padding:20px;display:flex;flex-direction:column;gap:14px}
+.day+.day{border-left:1px solid var(--rule)}
+.day-h{display:flex;justify-content:space-between;align-items:baseline}
+.day-h b{font-size:16px;font-weight:500}
+.day-h span{color:var(--muted);font-size:13px}
+.day-h .today{color:var(--today);font-weight:500}
+.wx{display:flex;align-items:baseline;gap:10px;color:var(--muted);font-size:13px;margin-top:-8px}
+.wx b{color:var(--text);font-weight:500;font-size:20px;letter-spacing:-.02em}
+.look{background:var(--ground);border-radius:var(--r-card);aspect-ratio:6/5;display:grid;place-items:center;padding:16px}
+.look svg{width:100%;height:100%}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair select{width:100%}
+.pieces{list-style:none;margin:0;padding:0}
+.pieces li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--rule)}
+.pieces li:first-child{border-top:0}
+.pieces i{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.pieces b{font-weight:500;font-size:14px}
+.pieces small{margin-left:auto;color:var(--muted);font-size:12px}
+.day .acts{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:auto}
+
+/* Forecast strip: one hue on today */
+.split{display:grid;grid-template-columns:8fr 4fr;gap:var(--gap);margin-top:var(--gap);align-items:start}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;padding:20px 20px 16px;align-items:end;height:212px}
+.strip .col{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.strip .bar{width:100%;max-width:44px;position:relative;background:var(--raised);border-radius:4px}
+.strip .bar.plan{background:#cfcdc8}
+.strip .bar.today{background:var(--today)}
+.strip .t{font-size:12px;color:var(--text)}
+.strip .d{font-size:12px;color:var(--muted)}
+.strip .rain{font-size:11px;color:var(--muted)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.list{list-style:none;margin:0;padding:4px 20px 12px}
+.list li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--rule);font-size:14px}
+.list li:first-child{border-top:0}
+.list li span{color:var(--muted)}
+.list li b{font-weight:500}
+
+/* Pills */
+.pill{display:inline-block;font-size:12px;font-weight:500;line-height:20px;padding:0 8px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--pill-ok-bg);color:var(--pill-ok)}.pill.warn{background:var(--pill-warn-bg);color:var(--pill-warn)}.pill.n{background:var(--pill-n-bg);color:var(--pill-n)}.pill.bad{background:var(--pill-bad-bg);color:var(--pill-bad)}
+
+/* Assistant */
+.ai{display:grid;grid-template-columns:5fr 7fr;gap:var(--gap);align-items:start}
+.composer{padding:20px;display:flex;flex-direction:column;gap:14px}
+textarea{width:100%;min-height:132px;border:1px solid var(--control);border-radius:var(--r-control);padding:12px;resize:vertical;line-height:1.5;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:0;background:var(--raised);border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;transition:background .15s}
+.chips button:hover{background:#e2e0dc}
+.chips button[aria-pressed="true"]{background:var(--text);color:#fff}
+.note{color:var(--muted);font-size:13px;margin:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:400;color:var(--muted);font-size:12px;text-align:left;padding:10px 20px;border-bottom:1px solid var(--rule)}
+td{padding:12px 20px;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}
+th.n,td.n{text-align:right}
+.said{padding:16px 20px;font-size:14px;color:var(--text)}
+.said p{margin:0 0 8px}
+details{border-top:1px solid var(--rule)}
+summary{padding:14px 20px;cursor:pointer;color:var(--muted);font-size:13px}
+summary:hover{color:var(--text)}
+pre{margin:0;padding:0 20px 16px;font:400 12px/1.6 "Geist Mono",monospace;color:var(--muted);white-space:pre-wrap}
+
+/* Wardrobe */
+.toolbar{display:flex;gap:8px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--rule)}
+.toolbar .seg{width:min(420px,100%)}
+.toolbar .btn:first-of-type{margin-left:auto}
+.items{display:grid;grid-template-columns:repeat(4,1fr)}
+.item{padding:16px 20px 18px;border-bottom:1px solid var(--rule);border-left:1px solid var(--rule);display:flex;flex-direction:column;gap:4px;transition:background .15s;cursor:pointer}
+.item:hover{background:#fbfaf9}
+.item:nth-child(4n+1){border-left:0}
+.item .pic{height:96px;display:grid;place-items:center;margin-bottom:8px}
+.item .pic svg{height:100%;width:auto}
+.item b{font-weight:500}
+.item small{color:var(--muted);font-size:12px}
+.item .meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--muted)}
+.meter{height:6px;background:var(--raised);border-radius:3px;overflow:hidden;margin:4px 0 8px}
+.meter i{display:block;height:100%;background:var(--text)}
+.pref{display:flex;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid var(--rule)}
+.pref:first-of-type{border-top:0}
+.pref .w{font-size:13px;color:var(--muted);margin-left:auto}
+.pref .sign{font-weight:500;width:28px}
+.pref .sign.p{color:var(--positive)}.pref .sign.m{color:var(--negative)}
+
+/* History */
+.bars{list-style:none;margin:0;padding:8px 20px 16px}
+.bars li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:8px 0}
+.bars li i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--text)}
+.never{display:flex;flex-wrap:wrap;gap:6px;padding:16px 20px}
+
+/* How it works */
+.how{display:grid;grid-template-columns:3fr 9fr}
+.how>div{padding:20px;border-top:1px solid var(--rule)}
+.how>div:nth-child(-n+2){border-top:0}
+.how h3{margin:0;font-size:16px;font-weight:500}
+.how p.d{margin:2px 0 0;color:var(--muted);font-size:13px}
+.how>div:nth-child(even){font-size:15px;line-height:1.6}
+.how>div:nth-child(even) p{margin:0;max-width:68ch}
+
+.stack{display:flex;flex-direction:column;gap:var(--gap)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+
+@media (max-width:1100px){
+  .days{grid-template-columns:1fr 1fr 1fr}
+  .items{grid-template-columns:repeat(3,1fr)}.item:nth-child(4n+1){border-left:1px solid var(--rule)}.item:nth-child(3n+1){border-left:0}
+}
+@media (max-width:860px){
+  main{padding:32px 24px 96px}
+  .split,.ai,.two{grid-template-columns:1fr}
+  .days{grid-template-columns:1fr}.day+.day{border-left:0;border-top:1px solid var(--rule)}
+  .look{aspect-ratio:auto;height:220px}
+}
+@media (max-width:640px){
+  .rail{inset:auto 0 0 0;width:auto;height:60px;flex-direction:row;justify-content:space-around;padding:0 8px;border-right:0;border-top:1px solid var(--border)}
+  .mark,.rail .foot{display:none}
+  .rail a[data-nav] span{position:static;opacity:1;transform:none;background:none;color:inherit;font-size:11px;padding:0}
+  .rail a[data-nav]{width:auto;height:52px;padding:0 6px;display:flex;flex-direction:column;justify-content:center;gap:2px;box-shadow:none}
+  .rail a[aria-current]{background:none;color:var(--text);box-shadow:none}
+  main{margin-left:0;padding:24px 16px 96px}
+  .title{flex-direction:column;align-items:flex-start;gap:16px;margin-bottom:24px}
+  .title h1{font-size:24px}
+  .ledger{grid-template-columns:1fr 1fr}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--rule)}
+  .kpi b{font-size:26px}
+  .controls{grid-template-columns:1fr}
+  .verified{flex-direction:column;align-items:flex-start}
+  .strip{gap:4px;padding:16px 12px}
+  .items{grid-template-columns:1fr 1fr}.item:nth-child(3n+1){border-left:1px solid var(--rule)}.item:nth-child(2n+1){border-left:0}
+  .toolbar{flex-wrap:wrap}.toolbar .btn:first-of-type{margin-left:0}
+  .how{grid-template-columns:1fr}.how>div:nth-child(even){border-top:0;padding-top:0}.how>div:nth-child(2){border-top:0}
+  th,td{padding:10px 12px}
+  .card-h{flex-direction:column;align-items:flex-start;gap:4px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="rail" aria-label="Main">
+  <a class="mark" href="#week" aria-label="REWEAR home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6a2 2 0 1 1 2 2v1.6"/><path d="M12 9.6 2.8 17h18.4Z"/></svg></a>
+  <a data-nav href="#week" aria-label="This week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>This week</span></a>
+  <a data-nav href="#assistant" aria-label="Assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg><span>Assistant</span></a>
+  <a data-nav href="#wardrobe" aria-label="Wardrobe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6a2 2 0 1 1 2 2v1.6"/><path d="M12 9.6 2.8 17h18.4Z"/></svg><span>Wardrobe</span></a>
+  <a data-nav href="#history" aria-label="History"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>History</span></a>
+  <a data-nav class="foot" href="#how" aria-label="How it works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></svg><span>How it works</span></a>
+</nav>
+
+<main><div class="canvas" id="app"></div></main>
+
+<script src="../../shared/data.js"></script>
+<script src="../../shared/garments.js"></script>
+<script>
+const {index,fmt,LABELS,WARMTH,ORDER,stats,forecast,plan,ai,wardrobe,prefs,compat,history,neverWorn}=RW;
+const G=Garments, STROKE='#5e5c58';
+const dot=x=>`<i style="background:${G.COLORS[x.color]}"></i>`;
+const piecesOf=items=>ORDER.filter(c=>items[c]).map(c=>index[items[c]]);
+const pieceList=ps=>`<ul class="pieces">${ps.map(x=>`<li>${dot(x)}<b>${x.name}</b><small>${LABELS[x.category]}</small></li>`).join('')}</ul>`;
+const sel=(opts,v)=>`<select aria-label="${opts.label}">${opts.list.map(([k,t])=>`<option ${k==v?'selected':''}>${t}</option>`).join('')}</select>`;
+const fc=Object.fromEntries(forecast.map(f=>[f.date,f]));
+const t0=forecast[0];
+
+const dayCol=(p,i)=>{const f=fc[p.date], ps=piecesOf(p.items), today=p.date===RW.today;
+  return `<article class="day" aria-label="${fmt.weekday(p.date)}">
+    <div class="day-h"><b>${fmt.weekday(p.date)}</b>${today?'<span class="today">Today</span>':`<span>${fmt.short(p.date)}</span>`}</div>
+    <div class="wx"><b class="num">${fmt.deg(f.feels)}</b><span class="num">feels like · ${f.t_min}–${f.t_max} °C</span>${f.rain>=50?`<span class="pill n">Rain ${f.rain}%</span>`:''}</div>
+    <div class="look">${G.look(ps,STROKE,'The '+fmt.weekday(p.date)+' outfit laid out')}</div>
+    <div class="pair">${sel({label:'Dress code',list:[['casual','Casual'],['formal','Formal']]},p.formality)}${sel({label:'Warmth',list:[[1,'Light'],[2,'Moderate'],[3,'Warm']]},p.warmth)}</div>
+    ${pieceList(ps)}
+    <div class="acts">${today?'<button class="btn">I wore this today</button>':'<button class="btn ghost" disabled>Recording opens on the day</button>'}<button class="btn ghost" aria-label="Feedback on this outfit">Feedback</button></div>
+  </article>`};
+
+const maxT=Math.max(...forecast.map(f=>f.t_max)), minT=Math.min(...forecast.map(f=>f.t_min));
+const strip=forecast.map((f,i)=>{const h=40+((f.feels-minT)/(maxT-minT))*90;
+  return `<div class="col"><span class="t num">${fmt.deg(f.feels)}</span><div class="bar ${i===0?'today':i<plan.length?'plan':''}" style="height:${h.toFixed(0)}px"></div><span class="d">${fmt.weekday(f.date).slice(0,3)}</span><span class="rain num">${f.rain}%</span></div>`}).join('');
+
+const hour=new Date().getHours(), hello=hour<12?'Good morning':hour<18?'Good afternoon':'Good evening';
+
+const week=`<section data-page="week" aria-labelledby="h-week">
+  <div class="title"><div><h1 id="h-week">${hello}. It feels like ${fmt.deg(t0.feels)} in Lyon.</h1>
+    <p>${fmt.long(t0.date)} · <b class="num">${t0.t_min}–${t0.t_max} °C, rain ${t0.rain}%</b> — a warm layer is needed.</p></div>
+    <button class="btn">I wore today's outfit</button></div>
+  <div class="ledger" role="group" aria-label="Wardrobe at a glance">
+    <div class="kpi"><span>Ready to wear</span><b>${stats.clean}<small>/${stats.total}</small></b><em>pieces clean and available</em></div>
+    <div class="kpi"><span>Due for the wash</span><b>${stats.dueWash}</b><em>${stats.wornSinceWash} worn since the last wash</em></div>
+    <div class="kpi"><span>Days recorded</span><b>${stats.days}</b><em>nothing recorded today</em></div>
+    <div class="kpi"><span>Never worn</span><b>${stats.neverWorn}</b><em>rotated in first when planning</em></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>Your outfits</h2><span class="aside">Lyon, France · Open-Meteo, mean feels-like of the day</span></div>
+    <div class="controls">
+      <label class="f">City<input class="input" value="Lyon"></label>
+      <div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)">Days to plan, from today<div class="seg" data-seg role="group" aria-label="Days to plan">${[1,2,3,4,5,6,7].map(n=>`<button aria-pressed="${n===3}">${n}</button>`).join('')}</div></div>
+      <label class="f">Leave out<div class="tags"><span class="ph">Garments to skip this time</span></div></label>
+    </div>
+    <div class="verified"><p><span class="dot"></span>Every outfit passed independent verification: dress code, warmth, laundry and repetition.</p>
+      <button class="switch" role="switch" aria-checked="true"><i></i>No same trousers two days running</button></div>
+    <div class="days">${plan.map(dayCol).join('')}</div>
+  </div>
+  <div class="split">
+    <div class="card"><div class="card-h"><h3>The next seven days</h3><div class="legend"><span><i style="background:var(--today)"></i>Today</span><span><i style="background:#cfcdc8"></i>Planned</span><span><i style="background:var(--raised)"></i>Not planned</span></div></div>
+      <div class="strip" role="img" aria-label="Feels-like temperature for the next seven days">${strip}</div></div>
+    <div class="card"><div class="card-h"><h3>Laundry</h3><a class="aside" href="#wardrobe">Rules</a></div>
+      <ul class="list">${Object.entries(RW.limits).map(([c,l])=>`<li><span>${LABELS[c]}</span><b class="num">${l} wears</b></li>`).join('')}</ul></div>
+  </div>
+</section>`;
+
+const assistant=`<section data-page="assistant" aria-labelledby="h-ai">
+  <div class="title"><div><h1 id="h-ai">Assistant</h1><p>Describe the days ahead. A local LLM turns your words into constraints; the solver plans and a validator checks.</p></div></div>
+  <div class="ai">
+    <div class="card"><div class="card-h"><h2>Your request</h2><span class="aside">1–7 consecutive days</span></div>
+      <div class="composer">
+        <div class="chips" data-seg role="group" aria-label="Start from an example">${ai.examples.map((e,i)=>`<button aria-pressed="${i===0}">${e}</button>`).join('')}</div>
+        <textarea aria-label="Your request">${ai.query}</textarea>
+        <div style="display:flex;gap:8px;align-items:center"><button class="btn">Create my outfits</button><span class="note">Reliable · structured LLM</span></div>
+        <p class="note">Weather: Lyon, France · Open-Meteo, next 7 days.</p>
+      </div></div>
+    <div class="card"><div class="card-h"><h2>What the model understood</h2><span class="aside">Check it against your words</span></div>
+      <table><thead><tr><th>Day</th><th>Dress code</th><th>Warmth</th><th>Source</th></tr></thead>
+      <tbody>${ai.days.map(d=>`<tr><td><b style="font-weight:500">${fmt.weekday(d.date)}</b> <span style="color:var(--muted)">${fmt.short(d.date).slice(4)}</span></td><td>${d.formality[0].toUpperCase()+d.formality.slice(1)}</td><td>${WARMTH[d.warmth]}</td><td style="color:var(--muted)">${d.source}</td></tr>`).join('')}</tbody></table>
+      <div class="verified" style="border-top:1px solid var(--rule);border-bottom:0"><p style="color:var(--muted)">${ai.constraints.join(' · ')}</p></div></div>
+  </div>
+  <div class="card" style="margin-top:var(--gap)">
+    <div class="card-h"><h2>Your outfits</h2><span class="aside num">${ai.calls} LLM call · ${ai.seconds.toFixed(1)} s</span></div>
+    <div class="verified"><p><span class="dot"></span>All compiled constraints passed independent verification and are supported by your request.</p><button class="btn ghost sm">Download plan (JSON)</button></div>
+    <div class="days">${ai.days.map(d=>{const ps=piecesOf(d.items);return `<article class="day"><div class="day-h"><b>${fmt.weekday(d.date)}</b><span>${fmt.short(d.date)}</span></div>
+      <div class="look">${G.look(ps,STROKE,fmt.weekday(d.date)+' outfit')}</div>${pieceList(ps)}</article>`}).join('')}</div>
+  </div>
+  <div class="card" style="margin-top:var(--gap)"><div class="card-h"><h2>What the model said</h2><span class="aside">Unverified text</span></div>
+    <div class="said"><p>${ai.answer}</p><p class="note">Only the verified plan above is authoritative.</p></div>
+    <details><summary>Research details · constraints, trace, verification</summary><pre>{"days":[{"day":"Tuesday","formality":"formal","min_warmth":2},{"day":"Wednesday","formality":"casual","min_warmth":3},{"day":"Thursday","formality":"casual","min_warmth":2}],
+ "avoid_same_bottom_consecutive_days":true,"forbidden_item_ids":[]}
+verification: {"valid":true,"violations":[]}</pre></details></div>
+</section>`;
+
+const wardrobePage=`<section data-page="wardrobe" aria-labelledby="h-wd">
+  <div class="title"><div><h1 id="h-wd">Wardrobe</h1><p class="num">${stats.total} pieces · ${stats.clean} ready to wear · ${stats.wornSinceWash} worn since the last wash</p></div><button class="btn">Add a garment</button></div>
+  <div class="card">
+    <div class="toolbar"><div class="seg" data-seg="#items" role="group" aria-label="Show">${[['all','All'],['top','Tops'],['bottom','Trousers'],['shoes','Shoes'],['jacket','Outerwear']].map(([k,t],i)=>`<button data-filter="${k}" aria-pressed="${i===0}">${t}</button>`).join('')}</div>
+      <button class="btn ghost">Laundry done</button></div>
+    <div class="items" id="items">${wardrobe.map(x=>{const pill=x.remaining===0?'<span class="pill warn">In the wash</span>':'<span class="pill ok">Ready</span>';
+      return `<div class="item" data-cat="${x.category}" tabindex="0"><div class="pic">${G.garment(x,STROKE)}</div><b>${x.name}</b><small>${LABELS[x.category]} · ${x.formality[0].toUpperCase()+x.formality.slice(1)} · ${WARMTH[x.warmth]}</small>
+      <div class="meta">${pill}<span class="num">${x.remaining} wear${x.remaining!==1?'s':''} left · worn ${x.wear_count}×</span></div></div>`}).join('')}</div>
+  </div>
+  <div class="two" style="margin-top:var(--gap)">
+    <div class="card"><div class="card-h"><h2>Outfit compatibility</h2><span class="aside num">${Math.round(compat.share*100)}% rated</span></div>
+      <div style="padding:16px 20px 20px"><div class="meter" role="img" aria-label="${compat.rated} of ${compat.pairs} pairs rated"><i style="width:${(compat.share*100).toFixed(0)}%"></i></div>
+      <p class="note num" style="margin-bottom:16px">${compat.rated} of ${compat.pairs} wearable pairs rated by the local LLM, in both orders. The rest use colour-harmony rules.</p>
+      <button class="btn ghost">Rate ${Math.ceil((compat.pairs-compat.rated)/4)} groups of pairs (about ${Math.ceil((compat.pairs-compat.rated)/4*10/60)+1} min on CPU)</button></div></div>
+    <div class="card"><div class="card-h"><h2>Learned from your feedback</h2><span class="aside num">${prefs.length} preferences · soft</span></div>
+      ${prefs.map(p=>`<div class="pref"><span class="sign num ${p.weight>0?'p':'m'}">${p.weight>0?'+':'−'}${Math.abs(p.weight).toFixed(1)}</span><span>${p.text}</span><button class="btn ghost sm" style="margin-left:auto">Forget</button></div>`).join('')}</div>
+  </div>
+</section>`;
+
+const mostWorn=wardrobe.filter(x=>x.wear_count).sort((a,b)=>b.wear_count-a.wear_count).slice(0,5);
+const historyPage=`<section data-page="history" aria-labelledby="h-hi">
+  <div class="title"><div><h1 id="h-hi">History</h1><p class="num">${history.length} day recorded · ${neverWorn.length} of ${wardrobe.length} pieces never worn</p></div></div>
+  <div class="card"><div class="card-h"><h2>What you wore</h2><span class="aside">Most recent first</span></div>
+    <table><thead><tr><th>Date</th><th>Top</th><th>Trousers</th><th>Shoes</th><th>Outerwear</th></tr></thead>
+    <tbody>${history.slice().reverse().map(h=>{const by=Object.fromEntries(h.items.map(i=>[index[i].category,index[i]]));
+      return `<tr><td class="num">${fmt.short(h.date)}</td>${['top','bottom','shoes','jacket'].map(c=>`<td>${by[c]?by[c].name:'<span style="color:var(--muted)">—</span>'}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
+  <div class="two" style="margin-top:var(--gap)">
+    <div class="card"><div class="card-h"><h3>Most worn</h3><span class="aside">times worn</span></div>
+      <ul class="bars">${mostWorn.map(x=>`<li><span>${x.name}</span><b class="num" style="font-weight:500">${x.wear_count}×</b><i style="width:${x.wear_count/mostWorn[0].wear_count*100}%"></i></li>`).join('')}</ul></div>
+    <div class="card"><div class="card-h"><h3>Never worn</h3><span class="aside num">${neverWorn.length} of ${wardrobe.length}</span></div>
+      <div class="never">${neverWorn.map(x=>`<span class="pill n">${x.name}</span>`).join('')}</div></div>
+  </div>
+</section>`;
+
+const howPage=`<section data-page="how" aria-labelledby="h-how">
+  <div class="title"><div><h1 id="h-how">How REWEAR plans an outfit</h1><p>The LLM compiles, the solver plans, a validator checks. Nothing unverified is shown as a plan.</p></div></div>
+  <div class="card how">${RW.how.map(([a,b,c])=>`<div><h3>${a}</h3><p class="d">${b}</p></div><div><p>${c}</p></div>`).join('')}</div>
+</section>`;
+
+document.getElementById('app').innerHTML=week+assistant+wardrobePage+historyPage+howPage;
+</script>
+<script src="../../shared/router.js"></script>
+</body>
+</html>

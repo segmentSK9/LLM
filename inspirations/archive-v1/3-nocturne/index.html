@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REWEAR — Nocturne</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Nocturne — true-black flat on a warm near-black. Elevation by lightness alone (ground, card, nested), no borders or
+   shadows at rest. The one data hue is a sky blue taken from the forecast; the primary action is a white pill.
+   Column: 1160px centred, 12 x 83 + 11 x 14 = 1150 (+10 rounding slack absorbed by fr units). */
+:root{
+  --ground:#0e0d0c; --surface:#181716; --raised:#262422; --stage:#2e2c29; --rule:#211f1d;
+  --text:#ffffff; --muted:#b4b4b4; --faint:#949494; --control:#444;
+  --data:#4cb3f0; --data-dim:#1c3a4d; --positive:#7fd18b; --negative:#e5484d; --warning:#e5a93b;
+  --r:20px; --r-in:14px; --gap:14px;
+  --font:"Inter",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--ground);color:var(--text);font:400 14px/1.5 var(--font)}
+.num,td{font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--data);outline-offset:2px}
+
+.top{position:sticky;top:0;z-index:5;background:var(--ground)}
+.top .in{max-width:1160px;margin:0 auto;padding:0 24px;height:56px;display:flex;align-items:center;gap:28px}
+.logo{font-weight:600;font-size:16px;letter-spacing:.02em;text-decoration:none}
+.top nav{display:flex;gap:22px}
+.top nav a{text-decoration:none;color:#bbb;font-weight:500;font-size:14px;transition:color .15s}
+.top nav a:hover,.top nav a[aria-current]{color:#fff}
+.top .end{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(--muted)}
+.menu{display:none}
+
+main{max-width:1160px;margin:0 auto;padding:28px 24px 120px}
+.btn{height:36px;padding:0 18px;border-radius:999px;border:0;background:#fff;color:#000;font-weight:500;cursor:pointer;white-space:nowrap;transition:transform .1s,background .15s}
+.btn:hover{background:#e6e6e6}.btn:active{transform:scale(.97)}
+.btn.dark{background:var(--raised);color:#fff}.btn.dark:hover{background:#34312e}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.card{background:var(--surface);border-radius:var(--r);padding:22px}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}
+.ch h2,.ch h3{font-size:16px;font-weight:600;margin:0}
+.ch span{color:var(--faint);font-size:13px}
+h1{font-size:20px;font-weight:600;margin:0}
+.sub{color:var(--muted);margin:4px 0 0}
+
+/* Stage: today */
+.stage{display:grid;grid-template-columns:7fr 5fr;gap:var(--gap);margin-top:20px}
+.look{background:var(--stage);border-radius:var(--r-in);display:grid;place-items:center;padding:28px;height:420px}
+.look svg{height:100%;width:100%}
+.today{display:flex;flex-direction:column;gap:18px}
+.big{display:flex;align-items:flex-end;gap:16px}
+.big b{font-size:40px;font-weight:500;line-height:1;letter-spacing:-.02em;color:var(--data)}
+.big span{color:var(--muted);padding-bottom:4px}
+.pieces{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pieces li{background:var(--raised);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:12px}
+.pieces i{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.pieces b{font-weight:500}
+.pieces small{margin-left:auto;color:var(--faint);font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ok{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.ok::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--positive)}
+
+/* KPIs: type only */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);margin-top:var(--gap)}
+.kpis div{background:var(--surface);border-radius:var(--r);padding:18px 22px}
+.kpis span{color:var(--muted);font-size:13px}
+.kpis b{display:block;font-size:24px;font-weight:500;margin-top:6px}
+.kpis b small{font-size:14px;color:var(--faint);font-weight:400}
+.kpis em{font-style:normal;color:var(--faint);font-size:12px}
+
+/* Seven-day timeline */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.wd{background:var(--raised);border-radius:var(--r-in);padding:12px;display:flex;flex-direction:column;gap:8px;min-height:236px;transition:background .15s}
+.wd:hover{background:#2c2a27}
+.wd.open{background:transparent;box-shadow:inset 0 0 0 1px #2c2a27}
+.wd h3{font-size:14px;font-weight:600;margin:0;display:flex;justify-content:space-between}
+.wd h3 span{font-weight:400;color:var(--faint);font-size:12px}
+.wd .t{font-size:13px;color:var(--muted)}
+.wd .t b{color:var(--data);font-weight:500}
+.wd .mini{background:var(--stage);border-radius:10px;height:112px;display:grid;place-items:center;padding:8px}
+.wd .mini svg{width:100%;height:100%}
+.wd .empty{flex:1;border-radius:10px;display:grid;place-items:center;color:var(--faint);font-size:12px;text-align:center;padding:8px}
+.wd p{margin:0;font-size:12px;color:var(--muted)}
+.temp{display:flex;align-items:flex-end;gap:2px;height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
+.pill{display:inline-block;font-size:12px;font-weight:500;line-height:20px;padding:0 8px;border-radius:999px}
+.pill.rain{background:var(--data-dim);color:#bfe4fb}.pill.ok{background:#1c2e1f;color:var(--positive)}.pill.wash{background:#2b2414;color:var(--warning)}.pill.n{background:var(--raised);color:#fff}
+
+.controls{display:grid;grid-template-columns:3fr 3fr 6fr;gap:var(--gap);margin-bottom:18px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--faint)}
+.input,select{height:38px;border:0;border-radius:999px;background:var(--raised);padding:0 16px;color:#fff;font-size:14px}
+.input::placeholder{color:var(--faint)}
+.seg{display:flex;background:var(--raised);border-radius:999px;padding:3px;height:38px}
+.seg button{flex:1;border:0;background:transparent;border-radius:999px;color:#bbb;cursor:pointer;font-size:13px;padding:0 10px}
+.seg button:hover{color:#fff}
+.seg button[aria-pressed="true"]{background:#fff;color:#000;font-weight:500}
+
+/* Assistant: a thread */
+.thread{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:var(--gap)}
+.me{align-self:flex-end;background:var(--raised);border-radius:20px 20px 6px 20px;padding:16px 20px;font-size:16px;max-width:560px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.steps li{background:var(--raised);border-radius:var(--r-in);padding:14px 16px}
+.steps b{display:block;font-weight:500}
+.steps span{color:var(--faint);font-size:12px}
+.steps em{font-style:normal;color:var(--data);font-size:13px}
+table{width:100%;border-collapse:collapse}
+th{font-weight:400;color:var(--faint);font-size:12px;text-align:left;padding:8px 12px 8px 0}
+td{padding:12px 12px 12px 0;border-top:1px solid var(--rule)}
+td.m{color:var(--muted)}
+.outfits{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.outfits .wd{min-height:0}
+.composer{background:var(--surface);border-radius:var(--r);padding:12px 12px 12px 20px;display:flex;gap:12px;align-items:flex-end;position:sticky;bottom:16px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.composer textarea{flex:1;background:transparent;border:0;resize:none;min-height:48px;font-size:15px;padding:12px 0;color:#fff}
+.composer textarea:focus-visible{outline:none}
+.composer:focus-within{box-shadow:0 12px 32px rgba(0,0,0,.5),inset 0 0 0 1px #3a3734}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.chips button{border:0;background:var(--surface);color:#bbb;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:13px}
+.chips button:hover{color:#fff}
+.chips button[aria-pressed="true"]{background:#fff;color:#000}
+details summary{cursor:pointer;color:var(--faint);font-size:13px}
+pre{font:12px/1.6 ui-monospace,monospace;color:var(--muted);white-space:pre-wrap;background:var(--raised);border-radius:12px;padding:14px;margin:10px 0 0}
+
+/* Wardrobe: rows */
+.tabs{display:flex;gap:6px 22px;margin-bottom:8px;flex-wrap:wrap}
+.tabs button{background:none;border:0;padding:6px 0;color:#bbb;font-weight:500;cursor:pointer}
+.tabs button:hover{color:#fff}
+.tabs button[aria-pressed="true"]{color:#fff}
+.tabs button span{color:var(--faint);font-weight:400;margin-left:4px}
+.wrow{display:grid;grid-template-columns:72px 1.6fr 1fr 1fr 1fr 120px 80px;gap:16px;align-items:center;padding:10px 0;border-top:1px solid var(--rule);transition:background .15s}
+.wrow:hover{background:#1d1c1a}
+.wrow.h{border-top:0;color:var(--faint);font-size:12px;padding:4px 0}
+.wrow .th{background:var(--stage);border-radius:10px;height:56px;display:grid;place-items:center;padding:6px}
+.wrow .th svg{height:100%;width:auto}
+.wrow b{font-weight:500}
+.wrow .r{text-align:right}
+.wrow .btn{height:30px;padding:0 12px;font-size:13px;justify-self:end}
+.meter{height:8px;border-radius:4px;background:var(--raised);overflow:hidden;margin:6px 0 12px}
+.meter i{display:block;height:100%;background:var(--data)}
+.pref{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--rule)}
+.pref:first-of-type{border-top:0}
+.pref .w{width:36px;font-weight:500}.pref .w.p{color:var(--positive)}.pref .w.m{color:var(--negative)}
+.pref .btn{margin-left:auto;height:30px;font-size:13px}
+.two{display:grid;grid-template-columns:5fr 7fr;gap:var(--gap);margin-top:var(--gap);align-items:start}
+
+/* History: rotation chart */
+.rot{display:grid;grid-template-columns:repeat(17,1fr);gap:6px;align-items:end;height:180px;padding-top:12px}
+.rot .c{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
+.rot .b{width:100%;border-radius:4px;background:var(--data);min-height:3px}
+.rot .b.zero{background:var(--control)}
+.rot small{font-size:11px;color:var(--faint);writing-mode:vertical-rl;transform:rotate(180deg);height:84px;text-align:left;white-space:nowrap}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--rule)}
+.log li:first-child{border-top:0}
+
+/* How it works: a pipeline */
+.pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:20px 0 var(--gap)}
+.pipe div{background:var(--surface);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:6px;min-height:196px}
+.pipe div:nth-child(2){background:var(--data-dim)}
+.pipe b{font-size:16px;font-weight:600}
+.pipe span{color:#ddd;font-weight:500}
+.pipe p{margin:auto 0 0;color:var(--muted);font-size:13px}
+
+@media (max-width:1000px){
+  .stage,.two{grid-template-columns:1fr}
+  .week{grid-template-columns:repeat(4,1fr)}
+  .pipe{grid-template-columns:repeat(3,1fr)}
+  .wrow{grid-template-columns:64px 1.6fr 1fr 120px 80px}.wrow .hide{display:none}
+}
+@media (max-width:640px){
+  .top nav{display:none}.top .end span{display:none}.menu{display:inline-flex;align-items:center}
+  .top nav.open{display:flex;position:absolute;top:56px;left:12px;right:12px;flex-direction:column;gap:2px;background:var(--surface);border-radius:16px;padding:10px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+  .top nav.open a{padding:10px 12px}
+  main{padding:20px 16px 96px}
+  .look{height:280px;padding:16px}
+  .big b{font-size:34px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .controls{grid-template-columns:1fr}
+  .week{grid-template-columns:1fr 1fr}
+  .steps,.outfits{grid-template-columns:1fr}
+  .wrow{grid-template-columns:56px 1fr 90px}.wrow .hide2{display:none}
+  .rot{grid-template-columns:repeat(17,1fr);gap:3px}.rot small{display:none}
+  .pipe{grid-template-columns:1fr 1fr}
+  .log li{grid-template-columns:1fr;gap:4px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="logo" href="#week">REWEAR</a>
+  <nav id="nav" aria-label="Main"><a data-nav href="#week">This week</a><a data-nav href="#assistant">Assistant</a><a data-nav href="#wardrobe">Wardrobe</a><a data-nav href="#history">History</a><a data-nav href="#how">How it works</a></nav>
+  <div class="end"><span>Lyon, France</span><button class="btn dark menu" aria-expanded="false" aria-controls="nav" onclick="const n=document.getElementById('nav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">Menu</button></div>
+</div></header>
+<main id="app"></main>
+
+<script src="../../shared/data.js"></script>
+<script src="../../shared/garments.js"></script>
+<script>
+const {index,fmt,LABELS,WARMTH,ORDER,stats,forecast,plan,ai,wardrobe,prefs,compat,history,neverWorn}=RW;
+const G=Garments, STROKE='#9a958e';
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const piecesOf=items=>ORDER.filter(c=>items[c]).map(c=>index[items[c]]);
+const fc=Object.fromEntries(forecast.map(f=>[f.date,f]));
+const t0=forecast[0], p0=plan[0], ps0=piecesOf(p0.items);
+const hour=new Date().getHours(), hello=hour<12?'Good morning':hour<18?'Good afternoon':'Good evening';
+const planned=Object.fromEntries(plan.map(p=>[p.date,p]));
+
+const dayCard=(f)=>{const p=planned[f.date];
+  const head=`<h3>${fmt.weekday(f.date).slice(0,3)} <span>${f.date===RW.today?'Today':fmt.short(f.date).slice(4)}</span></h3>
+    <div class="t">Feels <b class="num">${fmt.deg(f.feels)}</b>${f.rain>=50?` <span class="pill rain">Rain ${f.rain}%</span>`:''}</div>`;
+  if(!p) return `<article class="wd open">${head}<div class="empty">Not planned yet</div></article>`;
+  const ps=piecesOf(p.items);
+  return `<article class="wd">${head}<div class="mini">${G.look(ps,STROKE,fmt.weekday(f.date)+' outfit')}</div><p>${cap(p.formality)} · ${ps.map(x=>x.name.split(' ').slice(-1)[0].toLowerCase()).join(', ')}</p></article>`};
+
+const week=`<section data-page="week">
+  <div class="row" style="justify-content:space-between"><div><h1>${hello}. Here is today's outfit.</h1><p class="sub">${fmt.long(t0.date)} · Lyon · planned with the two days after it</p></div>
+    <span class="ok">Verified: dress code, warmth, laundry, repetition</span></div>
+  <div class="stage">
+    <div class="look">${G.look(ps0,STROKE,"Today's outfit laid out")}</div>
+    <div class="card today">
+      <div class="big"><b class="num">${fmt.deg(t0.feels)}</b><span class="num">feels like · ${t0.t_min}–${t0.t_max} °C · rain ${t0.rain}%</span></div>
+      <p style="margin:0;color:var(--muted)">A warm layer is needed. ${cap(p0.formality)} day.</p>
+      <ul class="pieces">${ps0.map(x=>`<li><i style="background:${G.COLORS[x.color]}"></i><b>${x.name}</b><small>${LABELS[x.category]} · ${WARMTH[x.warmth]}</small></li>`).join('')}</ul>
+      <div class="row" style="margin-top:auto"><button class="btn">I wore this today</button><button class="btn dark">Feedback</button><button class="btn dark">Swap a piece</button></div>
+    </div>
+  </div>
+  <div class="kpis">
+    <div><span>Ready to wear</span><b class="num">${stats.clean}<small> / ${stats.total}</small></b><em>pieces clean and available</em></div>
+    <div><span>Due for the wash</span><b class="num">${stats.dueWash}</b><em>${stats.wornSinceWash} worn since the last wash</em></div>
+    <div><span>Days recorded</span><b class="num">${stats.days}</b><em>nothing recorded today</em></div>
+    <div><span>Never worn</span><b class="num">${stats.neverWorn}</b><em>rotated in first when planning</em></div>
+  </div>
+  <div class="card" style="margin-top:var(--gap)">
+    <div class="ch"><h2>The week</h2><span>Open-Meteo · mean feels-like</span></div>
+    <div class="controls">
+      <label class="f">City<input class="input" value="Lyon"></label>
+      <div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--faint)">Days to plan<div class="seg" data-seg role="group" aria-label="Days to plan">${[1,3,5,7].map(n=>`<button aria-pressed="${n===3}">${n} day${n>1?'s':''}</button>`).join('')}</div></div>
+      <label class="f">Leave out<input class="input" placeholder="Garments to skip this time"></label>
+    </div>
+    <div class="week">${forecast.map(dayCard).join('')}</div>
+  </div>
+</section>`;
+
+const assistant=`<section data-page="assistant">
+  <div style="max-width:860px;margin:0 auto 20px"><h1>Assistant</h1><p class="sub">A local LLM turns your words into constraints. The solver plans; a validator checks.</p></div>
+  <div class="thread">
+    <div class="me">${ai.query}</div>
+    <div class="card"><div class="ch"><h2>What the model understood</h2><span>check it against your words</span></div>
+      <table><thead><tr><th>Day</th><th>Dress code</th><th>Warmth</th><th>Source</th></tr></thead><tbody>
+      ${ai.days.map(d=>`<tr><td>${fmt.weekday(d.date)} <span style="color:var(--faint)">${fmt.short(d.date).slice(4)}</span></td><td>${cap(d.formality)}</td><td>${WARMTH[d.warmth]}</td><td class="m">${d.source}</td></tr>`).join('')}</tbody></table>
+      <p style="margin:12px 0 0;color:var(--muted);font-size:13px">${ai.constraints.join(' · ')}</p></div>
+    <ol class="steps" aria-label="Pipeline for this request">
+      <li><b>Compiled</b><span>${ai.calls} LLM call, Qwen2.5-7B</span><br><em class="num">${(ai.seconds-1.6).toFixed(1)} s</em></li>
+      <li><b>Solved</b><span>CP-SAT over all 3 days</span><br><em class="num">1.2 s</em></li>
+      <li><b>Verified</b><span>independent validator, 0 violations</span><br><em class="num">0.4 s</em></li></ol>
+    <div class="card"><div class="ch"><h2>Your outfits</h2><button class="btn dark" style="height:30px;font-size:13px">Download plan (JSON)</button></div>
+      <div class="outfits">${ai.days.map(d=>{const ps=piecesOf(d.items);return `<article class="wd"><h3>${fmt.weekday(d.date)} <span>${fmt.short(d.date).slice(4)}</span></h3><div class="mini" style="height:150px">${G.look(ps,STROKE,fmt.weekday(d.date)+' outfit')}</div><p>${ps.map(x=>x.name).join(', ')}</p></article>`}).join('')}</div></div>
+    <div class="card"><div class="ch"><h2>What the model said</h2><span>unverified text</span></div><p style="margin:0;font-size:15px;line-height:1.6">${ai.answer}</p>
+      <details style="margin-top:14px"><summary>Research details · constraints, trace, verification</summary><pre>{"days":[{"day":"Tuesday","formality":"formal","min_warmth":2},{"day":"Wednesday","formality":"casual","min_warmth":3},{"day":"Thursday","formality":"casual","min_warmth":2}],"avoid_same_bottom_consecutive_days":true}
+verification: {"valid":true,"violations":[]}</pre></details></div>
+    <div class="chips" data-seg role="group" aria-label="Start from an example">${ai.examples.map((e,i)=>`<button aria-pressed="${i===0}">${e}</button>`).join('')}</div>
+    <div class="composer"><textarea aria-label="Describe the days ahead" placeholder="Describe the days ahead…"></textarea><button class="btn">Create my outfits</button></div>
+  </div>
+</section>`;
+
+const tabs=[['all','All',wardrobe.length],...['jacket','top','bottom','shoes'].map(c=>[c,LABELS[c],wardrobe.filter(x=>x.category===c).length])];
+const wardrobePage=`<section data-page="wardrobe">
+  <div class="row" style="justify-content:space-between;margin-bottom:20px"><div><h1>Wardrobe</h1><p class="sub num">${stats.total} pieces · ${stats.clean} ready to wear · ${stats.wornSinceWash} worn since the last wash</p></div>
+    <div class="row"><button class="btn dark">Laundry done</button><button class="btn">Add a garment</button></div></div>
+  <div class="card">
+    <div class="tabs" data-seg="#wrows" role="group" aria-label="Show">${tabs.map(([k,t,n],i)=>`<button data-filter="${k}" aria-pressed="${i===0}">${t}<span class="num">${n}</span></button>`).join('')}</div>
+    <div id="wrows">
+      <div class="wrow h"><span></span><span>Garment</span><span class="hide2">Category</span><span class="hide hide2">Dress code</span><span class="hide hide2">Warmth</span><span>Wears left</span><span></span></div>
+      ${wardrobe.map(x=>`<div class="wrow" data-cat="${x.category}"><div class="th">${G.garment(x,STROKE)}</div><b>${x.name}</b><span class="hide2" style="color:var(--muted)">${LABELS[x.category]}</span><span class="hide hide2">${cap(x.formality)}</span><span class="hide hide2">${WARMTH[x.warmth]}</span>
+        <span>${x.remaining===0?'<span class="pill wash">In the wash</span>':`<span class="num">${x.remaining} of ${RW.limits[x.category]}</span>`}</span><button class="btn dark hide2">Edit</button></div>`).join('')}
+    </div></div>
+  <div class="two">
+    <div class="card"><div class="ch"><h2>Outfit compatibility</h2><span class="num">${compat.rated} of ${compat.pairs} pairs</span></div>
+      <div class="meter" role="img" aria-label="${Math.round(compat.share*100)}% rated"><i style="width:${compat.share*100}%"></i></div>
+      <p style="margin:0 0 14px;color:var(--muted)">Rated by the local LLM in both orders. The rest use colour-harmony rules.</p><button class="btn dark">Rate the remaining ${compat.pairs-compat.rated} pairs</button></div>
+    <div class="card"><div class="ch"><h2>Learned from your feedback</h2><span>soft · never overrides a rule</span></div>
+      ${prefs.map(p=>`<div class="pref"><span class="w num ${p.weight>0?'p':'m'}">${p.weight>0?'+':'−'}${Math.abs(p.weight).toFixed(1)}</span><span>${p.text}</span><button class="btn dark">Forget</button></div>`).join('')}</div>
+  </div>
+</section>`;
+
+const peak=Math.max(1,...wardrobe.map(x=>x.wear_count));
+const historyPage=`<section data-page="history">
+  <div style="margin-bottom:20px"><h1>History</h1><p class="sub num">${history.length} day recorded · ${neverWorn.length} of ${wardrobe.length} pieces never worn</p></div>
+  <div class="card"><div class="ch"><h2>Rotation</h2><span>times each piece was worn</span></div>
+    <div class="rot" role="img" aria-label="Wear count per garment">${wardrobe.map(x=>`<div class="c"><div class="b ${x.wear_count?'':'zero'}" style="height:${x.wear_count?x.wear_count/peak*80:0}px"></div><small>${x.name}</small></div>`).join('')}</div>
+    <p style="margin:14px 0 0;color:var(--muted)">${neverWorn.length} pieces have never been worn; the planner rotates them in first.</p></div>
+  <div class="card" style="margin-top:var(--gap)"><div class="ch"><h2>What you wore</h2><span>most recent first</span></div>
+    <ul class="log">${history.slice().reverse().map(h=>`<li><b class="num">${fmt.short(h.date)}</b><span>${h.items.map(i=>index[i].name).join(' · ')}</span></li>`).join('')}</ul></div>
+</section>`;
+
+const howPage=`<section data-page="how">
+  <h1>How REWEAR plans an outfit</h1><p class="sub">The LLM compiles, the solver plans, a validator checks. Nothing unverified is shown as a plan.</p>
+  <div class="pipe">${RW.how.map(([a,b,c])=>`<div><b>${a}</b><span>${b}</span><p>${c}</p></div>`).join('')}</div>
+</section>`;
+
+document.getElementById('app').innerHTML=week+assistant+wardrobePage+historyPage+howPage;
+</script>
+<script src="../../shared/router.js"></script>
+</body>
+</html>
