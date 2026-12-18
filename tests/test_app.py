@@ -133,7 +133,7 @@ def test_excluding_all_shoes_is_infeasible(app):
 
 def test_unknown_city_keeps_saved_city(app):
     at=app.run()
-    at.text_input[0].set_value('Atlantis').run()
+    at.text_input(key="city").set_value('Atlantis').run()
     assert not at.exception
     assert any('City not found: Atlantis' in e.value and 'Still showing Paris' in e.value for e in at.error)
     settings_file=app.data_dir/'settings.json'
@@ -142,7 +142,7 @@ def test_unknown_city_keeps_saved_city(app):
 
 def test_new_city_is_saved(app):
     at=app.run()
-    at.text_input[0].set_value('Lyon').run()
+    at.text_input(key="city").set_value('Lyon').run()
     assert not at.exception
     assert json.loads((app.data_dir/'settings.json').read_text(encoding='utf8'))['city']=='Lyon'
     assert 'It feels like 4 °C in Lyon' in html_text(at)
